@@ -40,9 +40,9 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 
 %global upstream_version    6.6
 %global upstream_sublevel   0
-%global devel_release       69
+%global devel_release       70
 %global maintenance_release .0.0
-%global pkg_release         .75
+%global pkg_release         .76
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1092,6 +1092,12 @@ fi
 %endif
 
 %changelog
+* Sat Dec 21 2024 ZhangPeng <zhangpeng362@huawei.com> - 6.6.0-70.0.0.76
+- !14251  kabi reserver space for i2c
+- kabi reserver space for i2c
+- !14258 v2  scsi: hisi_sas: Enable force phy when SATA disk directly connected
+- scsi: hisi_sas: Enable force phy when SATA disk directly connected
+
 * Thu Dec 19 2024 ZhangPeng <zhangpeng362@huawei.com> - 6.6.0-69.0.0.75
 - !14221  KABI for cgroup
 - cgroup: add more reserve kabi

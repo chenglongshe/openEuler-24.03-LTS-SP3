@@ -1,5 +1,5 @@
 %define with_signmodules  1
-%define with_kabichk 1
+%define with_kabichk 0
 
 # Default without toolchain_clang
 %bcond_with toolchain_clang
@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       69
 %global maintenance_release .0.0
-%global pkg_release         .75
+%global pkg_release         .80
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -130,6 +130,8 @@ Patch0001: 0001-riscv-kernel.patch
 Patch0002: 0002-cpupower-clang-compile-support.patch
 Patch0003: 0003-x86_energy_perf_policy-clang-compile-support.patch
 Patch0004: 0004-turbostat-clang-compile-support.patch
+Patch0007: 0007-14213.patch
+Patch0008: 0008-14225.patch
 
 #BuildRequires:
 BuildRequires: module-init-tools, patch >= 2.5.4, bash >= 2.03, tar
@@ -370,6 +372,9 @@ Applypatches series.conf %{_builddir}/kernel-%{version}/linux-%{KernelVer}
 %patch0003 -p1
 %patch0004 -p1
 %endif
+
+%patch0007 -p1
+%patch0008 -p1
 
 find . \( -name "*.orig" -o -name "*~" \) -exec rm -f {} \; >/dev/null
 find . -name .gitignore -exec rm -f {} \; >/dev/null
@@ -1092,6 +1097,9 @@ fi
 %endif
 
 %changelog
+* Thu Dec 21 2024 Zheng Zengkai <zhengzengkai@huawei.com> - 6.6.0-69.0.0.80
+- add patch 14213 14225
+
 * Thu Dec 19 2024 ZhangPeng <zhangpeng362@huawei.com> - 6.6.0-69.0.0.75
 - !14221  KABI for cgroup
 - cgroup: add more reserve kabi

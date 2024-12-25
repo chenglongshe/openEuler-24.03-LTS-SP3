@@ -17,7 +17,7 @@
 %global upstream_sublevel   0
 %global devel_release       136
 %global maintenance_release .105.0
-%global pkg_release         .186
+%global pkg_release         .187
 
 %define with_debuginfo 1
 # Do not recompute the build-id of vmlinux in find-debuginfo.sh
@@ -93,6 +93,7 @@ BuildRequires: hmaccalc
 BuildRequires: ncurses-devel
 #BuildRequires: pesign >= 0.109-4
 BuildRequires: elfutils-libelf-devel
+BuildRequires: elfutils-extra
 BuildRequires: rpm >= 4.14.2
 #BuildRequires: sparse >= 0.4.1
 %if 0%{?with_python2}
@@ -520,6 +521,7 @@ install -m 755 %{SOURCE200} $RPM_BUILD_ROOT%{_sbindir}/mkgrub-menu-%{version}-%{
 %if 0%{?with_debuginfo}
     mkdir -p $RPM_BUILD_ROOT%{debuginfodir}/lib/modules/%{KernelVer}
     cp vmlinux $RPM_BUILD_ROOT%{debuginfodir}/lib/modules/%{KernelVer}
+    eu-readelf -n vmlinux
 %endif
 
 # deal with module, if not kdump
@@ -962,6 +964,10 @@ fi
 %endif
 
 %changelog
+* Thu Dec 27 2024 Li Nan <linan122@huawei.com> - 5.10.0-136.105.0.187
+- check build id of vmlinux
+- add signature for vmlinux
+
 * Tue Dec 10 2024 Li Nan <linan122@huawei.com> - 5.10.0-136.105.0.186
 - !14047  smb: client: Fix use-after-free of network namespace.
 - !14118  bpf: sync_linked_regs() must preserve subreg_def

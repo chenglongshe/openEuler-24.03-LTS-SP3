@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       35
 %global maintenance_release .0.0
-%global pkg_release         .43
+%global pkg_release         .44
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1089,6 +1089,9 @@ fi
 %endif
 
 %changelog
+* Tue Feb 13 2024 Zhenyu Zhao <zhaozhenyu17@huawei.com> - 6.6.0-35.0.0.44
+- test pr.
+
 * Wed Jul 24 2024 ZhangPeng <zhangpeng362@huawei.com> - 6.6.0-35.0.0.43
 - !9782  usb-storage: alauda: Check whether the media is initialized
 - usb-storage: alauda: Check whether the media is initialized

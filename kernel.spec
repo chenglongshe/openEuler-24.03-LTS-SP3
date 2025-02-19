@@ -40,9 +40,9 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 
 %global upstream_version    6.6
 %global upstream_sublevel   0
-%global devel_release       35
+%global devel_release       36
 %global maintenance_release .0.0
-%global pkg_release         .43
+%global pkg_release         .44
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -110,6 +110,8 @@ Source21: Module.kabi_x86_64
 %endif
 
 Source200: mkgrub-menu-aarch64.sh
+Source300: extra-modules.list
+Source301: find-module-deps.sh
 
 Source2000: cpupower.service
 Source2001: cpupower.config
@@ -232,6 +234,13 @@ Obsoletes: %{name}-tools-libs-devel
 %description tools-devel
 This package contains the development files for the tools/ directory from
 the kernel source.
+
+%package extra-modules
+Summary: Extra kernel modules to match the kernel
+AutoReqProv: no
+Provides: kernel-extra-modules = %{version}-%{release}
+%description extra-modules
+This package contains optional modules that may be dynamically loaded but not needed for base system operation.
 
 %if %{with_perf}
 %package -n perf
@@ -626,7 +635,21 @@ install -m 755 %{SOURCE200} $RPM_BUILD_ROOT%{_sbindir}/mkgrub-menu-%{version}-%{
 %{make} ARCH=%{Arch} INSTALL_MOD_PATH=$RPM_BUILD_ROOT modules_install KERNELRELEASE=%{KernelVer} mod-fw=
 ######## to collect ko to module.filelist about netwoking. block. drm. modesetting ###############
 pushd $RPM_BUILD_ROOT/lib/modules/%{KernelVer}
-find -type f -name "*.ko" >modnames
+
+EXTRA_MODULES=$(sed 's!^!kernel/!; s!\.ko$!!' %{SOURCE300})
+MODULE_ARGS=$(echo "$EXTRA_MODULES" | tr '\n' ' ')
+
+%{_sourcedir}/find-module-deps.sh %{KernelVer} "$RPM_BUILD_ROOT" $MODULE_ARGS > modules-extra-new.list
+
+sed 's!^kernel/!!; s!$!.ko!; s!^!/lib/modules/%{KernelVer}/kernel/!' \
+  modules-extra-new.list > $RPM_BUILD_ROOT/%{_libdir}/modules/%{KernelVer}/kernel-extra-modules-filelist
+
+find -type f -name "*.ko" | sort >modnames
+
+cat modnames | grep -vFf ../modules-extra-new.list > modules-core.list
+sed -e 's!^kernel/!/lib/modules/%{KernelVer}/kernel/!; s!\.ko$!.ko*!' modules-core.list > modules-core-filelist
+
+cp modules-core-filelist $RPM_BUILD_ROOT/%{_libdir}/modules/%{KernelVer}/
 
 # mark modules executable so that strip-to-file can strip them
 xargs --no-run-if-empty chmod u+x < modnames
@@ -666,7 +689,7 @@ grep -E -v \
 	  'GPL( v2)?$|Dual BSD/GPL$|Dual MPL/GPL$|GPL and additional rights$' \
   modinfo && exit 1
 
-rm -f modinfo modnames drivers.undef
+rm -f modinfo modnames drivers.undef modules-extra-new.list modules-core.list
 
 for i in alias alias.bin builtin.bin ccwmap dep dep.bin ieee1394map inputmap isapnpmap ofmap pcimap seriomap symbols symbols.bin usbmap
 do
@@ -970,7 +993,7 @@ fi
 /sbin/ldconfig
 %systemd_postun cpupower.service
 
-%files
+%files -f %{_libdir}/modules/%{KernelVer}/modules-core-filelist
 %defattr (-, root, root)
 %doc
 /boot/config-*
@@ -985,10 +1008,12 @@ fi
 %ghost /boot/initramfs-%{KernelVer}.img
 /boot/.vmlinuz-*.hmac
 /etc/ld.so.conf.d/*
-/lib/modules/%{KernelVer}/
 %exclude /lib/modules/%{KernelVer}/source
 %exclude /lib/modules/%{KernelVer}/build
 %{_sbindir}/mkgrub-menu*.sh
+
+%files extra-modules -f $RPM_BUILD_ROOT/usr/lib/modules/%{KernelVer}/kernel-extra-modules-filelist
+%defattr(-,root,root)
 
 %files devel
 %defattr (-, root, root)
@@ -1089,6 +1114,12 @@ fi
 %endif
 
 %changelog
+* Wed Feb 19 2025 Li Ping <1477412247@qq.com> - 6.6.0-36.0.0.44
+- Split kernel modules into kernel-extra-modules subpackage
+- Prioritizes core kmod (networking/drm/block/modesetting) in main kernel package
+- All extra modules and their dependencies are isolated to kernel-extra-modules
+- Added module-filelist generation scripts for both packages
+- Updated post-install scripts to handle extra modules dependency
 * Wed Jul 24 2024 ZhangPeng <zhangpeng362@huawei.com> - 6.6.0-35.0.0.43
 - !9782  usb-storage: alauda: Check whether the media is initialized
 - usb-storage: alauda: Check whether the media is initialized

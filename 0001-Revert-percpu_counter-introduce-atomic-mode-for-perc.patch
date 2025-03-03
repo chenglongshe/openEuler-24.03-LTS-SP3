@@ -1,0 +1,199 @@
+From fbb1507f90066c8794e089a1180a342c38e9d5f9 Mon Sep 17 00:00:00 2001
+From: liutianyu1250 <liutianyu1250@phytium.com.cn>
+Date: Mon, 20 Jan 2025 10:05:38 +0800
+Subject: [PATCH 1/2] Revert "percpu_counter: introduce atomic mode for
+ percpu_counter"
+
+This reverts commit 69381c36f1ac06079e7a27999503d6b1ceb10c09.
+
+The commit will cause sleeping function called when irq disabled,
+log as below:
+
+[  467.014851][T10602] BUG: sleeping function called from invalid
+context at kernel/locking/spinlock_rt.c:48
+[  467.014865][T10602] in_atomic(): 1, irqs_disabled(): 1, non_block: 0,
+pid: 10602, name: snap
+[  467.014874][T10602] preempt_count: 1, expected: 0
+[  467.014879][T10602] RCU nest depth: 0, expected: 0
+[  467.014884][T10602] 1 lock held by snap/10602:
+[  467.014890][T10602]  #0: ffffffc080d234e0 (pcpu_lock){....}-{2:2},
+at: pcpu_alloc+0x15c/0x748
+[  467.014923][T10602] CPU: 4 PID: 10602 Comm: snap Tainted: G        W
+6.6.0-openeuler-phytium-embedded-v3.0+ #22
+76582bb8da3acb4739dc2acf08c42407448fd930
+[  467.014936][T10602] Hardware name: Pd2308 DEMO (DT)
+[  467.014941][T10602] Call trace:
+[  467.014944][T10602]  dump_backtrace+0xb0/0xd4
+[  467.014961][T10602]  show_stack+0x18/0x24
+[  467.014973][T10602]  dump_stack_lvl+0x54/0x78
+[  467.014986][T10602]  dump_stack+0x18/0x24
+[  467.014995][T10602]  __might_resched+0x130/0x14c
+[  467.015004][T10602]  rt_spin_lock+0x54/0xcc
+[  467.015016][T10602]  pcpu_alloc+0x15c/0x748
+[  467.015024][T10602]  __alloc_percpu_gfp+0x18/0x24
+[  467.015033][T10602]  __percpu_counter_init_many+0x44/0x140
+[  467.015044][T10602]  percpu_counter_switch_to_pcpu_many+0x54/0xc0
+[  467.015053][T10602]  copy_process+0xc30/0x1bc4
+[  467.015062][T10602]  kernel_clone+0xa0/0x484
+[  467.015069][T10602]  __se_sys_clone3+0xdc/0xf0
+[  467.015076][T10602]  __arm64_sys_clone3+0x14/0x20
+[  467.015083][T10602]  invoke_syscall+0x74/0xfc
+[  467.015094][T10602]  el0_svc_common.constprop.0+0xb8/0xd4
+[  467.015106][T10602]  do_el0_svc+0x1c/0x28
+[  467.015115][T10602]  el0_svc+0xb0/0x110
+[  467.015126][T10602]  el0t_64_sync_handler+0x84/0x12c
+[  467.015137][T10602]  el0t_64_sync+0x174/0x178
+---
+ include/linux/percpu_counter.h | 48 +++-------------------------------
+ lib/percpu_counter.c           | 35 ++-----------------------
+ 2 files changed, 5 insertions(+), 78 deletions(-)
+
+diff --git a/include/linux/percpu_counter.h b/include/linux/percpu_counter.h
+index 1a0f25a27d7b..d01351b1526f 100644
+--- a/include/linux/percpu_counter.h
++++ b/include/linux/percpu_counter.h
+@@ -21,18 +21,7 @@
+ 
+ struct percpu_counter {
+ 	raw_spinlock_t lock;
+-	/*
+-	 * Depending on whether counters is NULL, we can support two modes,
+-	 * atomic mode using count_atomic and perpcu mode using count.
+-	 * The single-thread processes should use atomic mode to reduce the
+-	 * memory consumption and performance regression.
+-	 * The multiple-thread processes should use percpu mode to reduce the
+-	 * error margin.
+-	 */
+-	union {
+-		s64 count;
+-		atomic64_t count_atomic;
+-	};
++	s64 count;
+ #ifdef CONFIG_HOTPLUG_CPU
+ 	struct list_head list;	/* All percpu_counters are on a list */
+ #endif
+@@ -43,14 +32,14 @@ extern int percpu_counter_batch;
+ 
+ int __percpu_counter_init_many(struct percpu_counter *fbc, s64 amount,
+ 			       gfp_t gfp, u32 nr_counters,
+-			       struct lock_class_key *key, bool switch_mode);
++			       struct lock_class_key *key);
+ 
+ #define percpu_counter_init_many(fbc, value, gfp, nr_counters)		\
+ 	({								\
+ 		static struct lock_class_key __key;			\
+ 									\
+ 		__percpu_counter_init_many(fbc, value, gfp, nr_counters,\
+-					   &__key, false);		\
++					   &__key);			\
+ 	})
+ 
+ 
+@@ -132,20 +121,6 @@ static inline bool percpu_counter_initialized(struct percpu_counter *fbc)
+ 	return (fbc->counters != NULL);
+ }
+ 
+-static inline s64 percpu_counter_atomic_read(struct percpu_counter *fbc)
+-{
+-	return atomic64_read(&fbc->count_atomic);
+-}
+-
+-static inline void percpu_counter_atomic_add(struct percpu_counter *fbc,
+-					     s64 amount)
+-{
+-	atomic64_add(amount, &fbc->count_atomic);
+-}
+-
+-int percpu_counter_switch_to_pcpu_many(struct percpu_counter *fbc,
+-				       u32 nr_counters);
+-
+ #else /* !CONFIG_SMP */
+ 
+ struct percpu_counter {
+@@ -255,23 +230,6 @@ static inline bool percpu_counter_initialized(struct percpu_counter *fbc)
+ static inline void percpu_counter_sync(struct percpu_counter *fbc)
+ {
+ }
+-
+-static inline s64 percpu_counter_atomic_read(struct percpu_counter *fbc)
+-{
+-	return fbc->count;
+-}
+-
+-static inline void percpu_counter_atomic_add(struct percpu_counter *fbc,
+-					     s64 amount)
+-{
+-	percpu_counter_add(fbc, amount);
+-}
+-
+-static inline int percpu_counter_switch_to_pcpu_many(struct percpu_counter *fbc,
+-						     u32 nr_counters)
+-{
+-	return 0;
+-}
+ #endif	/* CONFIG_SMP */
+ 
+ static inline void percpu_counter_inc(struct percpu_counter *fbc)
+diff --git a/lib/percpu_counter.c b/lib/percpu_counter.c
+index 7d2eaba4db1d..9073430dc865 100644
+--- a/lib/percpu_counter.c
++++ b/lib/percpu_counter.c
+@@ -153,7 +153,7 @@ EXPORT_SYMBOL(__percpu_counter_sum);
+ 
+ int __percpu_counter_init_many(struct percpu_counter *fbc, s64 amount,
+ 			       gfp_t gfp, u32 nr_counters,
+-			       struct lock_class_key *key, bool switch_mode)
++			       struct lock_class_key *key)
+ {
+ 	unsigned long flags __maybe_unused;
+ 	size_t counter_size;
+@@ -174,8 +174,7 @@ int __percpu_counter_init_many(struct percpu_counter *fbc, s64 amount,
+ #ifdef CONFIG_HOTPLUG_CPU
+ 		INIT_LIST_HEAD(&fbc[i].list);
+ #endif
+-		if (likely(!switch_mode))
+-			fbc[i].count = amount;
++		fbc[i].count = amount;
+ 		fbc[i].counters = (void *)counters + (i * counter_size);
+ 
+ 		debug_percpu_counter_activate(&fbc[i]);
+@@ -279,36 +278,6 @@ int __percpu_counter_compare(struct percpu_counter *fbc, s64 rhs, s32 batch)
+ }
+ EXPORT_SYMBOL(__percpu_counter_compare);
+ 
+-/*
+- * percpu_counter_switch_to_pcpu_many: Converts struct percpu_counters from
+- * atomic mode to percpu mode.
+- *
+- * Return: 0 if percpu_counter is already in atomic mode or successfully
+- * switched to atomic mode; -ENOMEM if perpcu memory allocation fails,
+- * perpcu_counter is still in atomic mode.
+- */
+-int percpu_counter_switch_to_pcpu_many(struct percpu_counter *fbc,
+-				       u32 nr_counters)
+-{
+-	static struct lock_class_key __key;
+-	unsigned long flags;
+-	bool ret = 0;
+-
+-	if (percpu_counter_initialized(fbc))
+-		return 0;
+-
+-	preempt_disable();
+-	local_irq_save(flags);
+-	if (likely(!percpu_counter_initialized(fbc)))
+-		ret = __percpu_counter_init_many(fbc, 0,
+-					GFP_ATOMIC|__GFP_NOWARN|__GFP_ZERO,
+-					nr_counters, &__key, true);
+-	local_irq_restore(flags);
+-	preempt_enable();
+-
+-	return ret;
+-}
+-
+ static int __init percpu_counter_startup(void)
+ {
+ 	int ret;
+-- 
+2.25.1
+

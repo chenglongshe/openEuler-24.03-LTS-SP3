@@ -40,9 +40,9 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 
 %global upstream_version    6.6
 %global upstream_sublevel   0
-%global devel_release       81
+%global devel_release       82
 %global maintenance_release .0.0
-%global pkg_release         .75
+%global pkg_release         .76
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1130,6 +1130,117 @@ fi
 %endif
 
 %changelog
+* Wed Mar 12 2025 ZhangPeng <zhangpeng362@huawei.com> - 6.6.0-82.0.0.76
+- !15440 [openEuler-24.03-LTS][linux-6.6.y sync] Backport 6.6.70-6.6.72 LTS Patches
+- drm/mediatek: Only touch DISP_REG_OVL_PITCH_MSB if AFBC is supported
+- riscv: Fix text patching when IPI are used
+- mm: hugetlb: independent PMD page table shared count
+- mm/hugetlb: enforce that PMD PT sharing has split PMD PT locks
+- pgtable: fix s390 ptdesc field comments
+- workqueue: Add rcu lock check at the end of work item execution
+- pmdomain: imx: gpcv2: fix an OF node reference leak in imx_gpcv2_probe()
+- pmdomain: imx: gpcv2: Simplify with scoped for each OF child loop
+- arm64: dts: rockchip: add hevc power domain clock to rk3328
+- ARM: dts: imxrt1050: Fix clocks for mmc
+- io_uring/eventfd: ensure io_eventfd_signal() defers another RCU period
+- riscv: kprobes: Fix incorrect address calculation
+- iio: adc: ad7124: Disable all channels at probe time
+- iio: inkern: call iio_device_put() only on mapped devices
+- iio: adc: ti-ads124s08: Use gpiod_set_value_cansleep()
+- iio: gyro: fxas21002c: Fix missing data update in trigger handler
+- iio: imu: kmx61: fix information leak in triggered buffer
+- iio: dummy: iio_simply_dummy_buffer: fix information leak in triggered buffer
+- iio: pressure: zpa2326: fix information leak in triggered buffer
+- usb: gadget: configfs: Ignore trailing LF for user strings to cdev
+- usb: gadget: f_fs: Remove WARN_ON in functionfs_bind
+- usb: typec: tcpm/tcpci_maxim: fix error code in max_contaminant_read_resistance_kohm()
+- usb: gadget: f_uac2: Fix incorrect setting of bNumEndpoints
+- usb: chipidea: ci_hdrc_imx: decrement device's refcount in .remove() and in the error path of .probe()
+- usb: gadget: midi2: Reverse-select at the right place
+- usb: fix reference leak in usb_new_device()
+- USB: core: Disable LPM only for non-suspended ports
+- USB: usblp: return error when setting unsupported protocol
+- usb: dwc3-am62: Disable autosuspend during remove
+- usb: gadget: u_serial: Disable ep before setting port to null to fix the crash caused by port being null
+- tty: serial: 8250: Fix another runtime PM usage counter underflow
+- misc: microchip: pci1xxxx: Resolve return code mismatch during GPIO set config
+- usb: dwc3: gadget: fix writing NYET threshold
+- USB: serial: cp210x: add Phoenix Contact UPS Device
+- usb-storage: Add max sectors quirk for Nokia 208
+- staging: iio: ad9832: Correct phase range check
+- staging: iio: ad9834: Correct phase range check
+- USB: serial: option: add Neoway N723-EA support
+- USB: serial: option: add MeiG Smart SRM815
+- dm-verity FEC: Fix RS FEC repair for roots unaligned to block size (take 2)
+- io_uring/timeout: fix multishot updates
+- drm/amd/display: increase MAX_SURFACES to the value supported by hw
+- drm/amdkfd: fixed page fault when enable MES shader debugger
+- ACPI: resource: Add Asus Vivobook X1504VAP to irq1_level_low_skip_override[]
+- ACPI: resource: Add TongFang GM5HG0A to irq1_edge_low_force_override[]
+- smb: client: sync the root session and superblock context passwords before automounting
+- thermal: of: fix OF node leak in of_thermal_zone_find()
+- ksmbd: Implement new SMB3 POSIX type
+- sctp: sysctl: plpmtud_probe_interval: avoid using current->nsproxy
+- sctp: sysctl: udp_port: avoid using current->nsproxy
+- sctp: sysctl: auth_enable: avoid using current->nsproxy
+- sctp: sysctl: rto_min/max: avoid using current->nsproxy
+- sctp: sysctl: cookie_hmac_alg: avoid using current->nsproxy
+- mptcp: sysctl: sched: avoid using current->nsproxy
+- dm-ebs: don't set the flag DM_TARGET_PASSES_INTEGRITY
+- scsi: ufs: qcom: Power off the PHY if it was already powered on in ufs_qcom_power_up_sequence()
+- dm thin: make get_first_thin use rcu-safe list first function
+- riscv: mm: Fix the out of bound issue of vmemmap address
+- cpuidle: riscv-sbi: fix device node release in early exit of for_each_possible_cpu
+- ksmbd: fix unexpectedly changed path in ksmbd_vfs_kern_path_locked
+- afs: Fix the maximum cell name length
+- drm/mediatek: Add return value check when reading DPCD
+- drm/mediatek: Fix mode valid issue for dp
+- drm/mediatek: Fix YCbCr422 color format issue for DP
+- drm/mediatek: stop selecting foreign drivers
+- net/mlx5: Fix variable not being completed when function returns
+- net: stmmac: dwmac-tegra: Read iommu stream id from device tree
+- netfilter: nf_tables: imbalance in flowtable binding
+- iio: imu: inv_icm42600: fix timestamps after suspend if sensor is on
+- x86/mm/numa: Use NUMA_NO_NODE when calling memblock_set_node()
+- memblock tests: fix implicit declaration of function 'numa_valid_node'
+- riscv: Fix early ftrace nop patching
+- tcp: Annotate data-race around sk->sk_mark in tcp_v4_send_reset
+- Bluetooth: btnxpuart: Fix driver sending truncated data
+- Bluetooth: MGMT: Fix Add Device to responding before completing
+- Bluetooth: hci_sync: Fix not setting Random Address when required
+- eth: gve: use appropriate helper to set xdp_features
+- ipvlan: Fix use-after-free in ipvlan_get_iflink().
+- tls: Fix tls_sw_sendmsg error handling
+- igc: return early when failing to read EECD register
+- igc: field get conversion
+- ice: fix incorrect PHY settings for 100 GB/s
+- cxgb4: Avoid removal of uninserted tid
+- bnxt_en: Fix possible memory leak when hwrm_req_replace fails
+- pds_core: limit loop over fw name list
+- net: libwx: fix firmware mailbox abnormal return
+- tcp/dccp: allow a connection when sk_max_ack_backlog is zero
+- tcp/dccp: complete lockless accesses to sk->sk_max_ack_backlog
+- net: 802: LLC+SNAP OID:PID lookup on start of skb data
+- ieee802154: ca8210: Add missing check for kfifo_alloc() in ca8210_probe()
+- selftests/alsa: Fix circular dependency involving global-timer
+- ASoC: mediatek: disable buffer pre-allocation
+- ASoC: rt722: add delay time to wait for the calibration procedure
+- erofs: fix PSI memstall accounting
+- erofs: handle overlapped pclusters out of crafted images properly
+- ovl: support encoding fid from inode with no alias
+- ovl: pass realinode to ovl_encode_real_fh() instead of realdentry
+- ovl: do not encode lower fh with upper sb_writers held
+- exfat: fix the infinite loop in __exfat_free_cluster()
+- dm array: fix cursor index when skipping across block boundaries
+- dm array: fix unreleased btree blocks on closing a faulty array cursor
+- dm array: fix releasing a faulty array block twice in dm_array_cursor_end
+- jbd2: flush filesystem device before updating tail sequence
+- jbd2: increase IO priority for writing revoke records
+- memblock: make memblock_set_node() also warn about use of MAX_NUMNODES
+- x86/hyperv: Fix hv tsc page based sched_clock for hibernation
+- Revert "x86, crash: wrap crash dumping code into crash related ifdefs"
+- Revert "x86/hyperv: Fix hv tsc page based sched_clock for hibernation"
+
 * Tue Mar 11 2025 ZhangPeng <zhangpeng362@huawei.com> - 6.6.0-81.0.0.75
 - !15423 [openEuler-24.03-LTS][linux-6.6.y sync] Backport 6.6.69-6.6.70 LTS Additional Patches
 - !15423 [openEuler-24.03-LTS][linux-6.6.y sync] Backport 6.6.69-6.6.70 LTS Additional Patches

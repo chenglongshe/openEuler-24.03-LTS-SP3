@@ -43,7 +43,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       79
 %global maintenance_release .0.0
-%global pkg_release         .8
+%global pkg_release         .9
 %global rt_release          .rt47
 
 %define with_debuginfo 1
@@ -685,7 +685,7 @@ find $RPM_BUILD_ROOT/usr/include -name "\.*"  -exec rm -rf {} \;
 %ifarch aarch64 riscv64
     mkdir -p $RPM_BUILD_ROOT/boot/dtb-%{KernelVer}
     install -m 644 $(find arch/%{Arch}/boot -name "*.dtb") $RPM_BUILD_ROOT/boot/dtb-%{KernelVer}/
-    rm -f $(find arch/$Arch/boot -name "*.dtb")
+    rm -f $(find arch/%{Arch}/boot -name "*.dtb")
 %endif
 
 # deal with vdso
@@ -1058,6 +1058,9 @@ fi
 %endif
 
 %changelog
+* Thu Apr  17  2025 lizhuo <lizhuo@lizhuo@xfusion.com> - 6.6.0-79.0.0.9
+- Variable writing errors
+
 * Thu Feb  27  2025 zhangyu <zhangyu4@kylinos.cn> - 6.6.0-79.0.0.8
 - update kernel-rt version to 6.6.0-79.0.0.8
 

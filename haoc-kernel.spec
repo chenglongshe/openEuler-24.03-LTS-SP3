@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       69
 %global maintenance_release .0.0
-%global pkg_release         .76
+%global pkg_release         .77
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -717,7 +717,7 @@ find $RPM_BUILD_ROOT/usr/include -name "\.*"  -exec rm -rf {} \;
 %ifarch aarch64 riscv64
     mkdir -p $RPM_BUILD_ROOT/boot/dtb-%{KernelVer}
     install -m 644 $(find arch/%{Arch}/boot -name "*.dtb") $RPM_BUILD_ROOT/boot/dtb-%{KernelVer}/
-    rm -f $(find arch/$Arch/boot -name "*.dtb")
+    rm -f $(find arch/%{Arch}/boot -name "*.dtb")
 %endif
 
 # deal with riscv SoC dtb search path
@@ -1096,6 +1096,8 @@ fi
 %endif
 
 %changelog
+* Thu Apr  17  2025 lizhuo <lizhuo@lizhuo@xfusion.com> - 6.6.0-69.0.0.77
+- Variable writing errors
 * Fri Dec 20 2024 Liu Zhehui <liuzhh@zgclab.edu.cn> - 6.6.0-69.0.0.76
 - update HAOC to 6.6.0-69.0.0
 * Thu Dec 19 2024 ZhangPeng <zhangpeng362@huawei.com> - 6.6.0-69.0.0.75

@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       86
 %global maintenance_release .0.0
-%global pkg_release         .92
+%global pkg_release         .93
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -708,7 +708,7 @@ find $RPM_BUILD_ROOT/usr/include -name "\.*"  -exec rm -rf {} \;
 %ifarch aarch64 riscv64
     mkdir -p $RPM_BUILD_ROOT/boot/dtb-%{KernelVer}
     install -m 644 $(find arch/%{Arch}/boot -name "*.dtb") $RPM_BUILD_ROOT/boot/dtb-%{KernelVer}/
-    rm -f $(find arch/$Arch/boot -name "*.dtb")
+    rm -f $(find arch/%{Arch}/boot -name "*.dtb")
 %endif
 
 # deal with riscv SoC dtb search path
@@ -1087,6 +1087,8 @@ fi
 %endif
 
 %changelog
+* Thu Apr  17  2025 lizhuo <lizhuo@lizhuo@xfusion.com> - 6.6.0-86.0.0.93
+- Variable writing errors
 * Wed Apr 09 2025 ZhangPeng <zhangpeng362@huawei.com> - 6.6.0-86.0.0.92
 - !15783 [openEuler-24.03-LTS][linux-6.6.y sync] Backport 6.6.80-6.6.81 LTS Patches
 - firmware: cs_dsp: Ensure cs_dsp_load[_coeff]() returns 0 on success

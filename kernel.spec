@@ -11,7 +11,7 @@
 %global upstream_sublevel   0
 %global devel_release       216
 %global maintenance_release .0.0
-%global pkg_release         .115
+%global pkg_release         .666.debug
 
 %define with_debuginfo 1
 # Do not recompute the build-id of vmlinux in find-debuginfo.sh
@@ -78,6 +78,8 @@ Source9001: guards
 Source9002: series.conf
 Source9998: patches.tar.bz2
 %endif
+
+Patch0001: 0001-locking-qspinlock-Micro-optimize-pending-state-waiti.patch
 
 #BuildRequires:
 BuildRequires: module-init-tools, patch >= 2.5.4, bash >= 2.03, tar
@@ -283,6 +285,10 @@ package or when debugging this package.\
 %if 0%{?with_patch}
 tar -xjf %{SOURCE9998}
 %endif
+
+cd kernel
+%patch0001 -p1
+cd -
 
 mv kernel linux-%{KernelVer}
 cd linux-%{KernelVer}

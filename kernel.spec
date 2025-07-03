@@ -274,12 +274,6 @@ language to use the interface to manipulate perf events.
 # with_perf
 %endif
 
-%package -n bpftool
-Summary: Inspection and simple manipulation of eBPF programs and maps
-%description -n bpftool
-This package contains the bpftool, which allows inspection and simple
-manipulation of eBPF programs and maps.
-
 %package source
 Summary: the kernel source
 %description source
@@ -304,10 +298,6 @@ package or when debugging this package.\
 %debuginfo_template -n kernel
 %files -n kernel-debuginfo -f kernel-debugfiles.list -f debugfiles.list
 %{expand:%%global _find_debuginfo_opts %{?_find_debuginfo_opts} --keep-section '.BTF' -p '.*/%{KernelVer}/.*|.*/vmlinux|XXX' -o kernel-debugfiles.list}
-
-%debuginfo_template -n bpftool
-%files -n bpftool-debuginfo -f bpftool-debugfiles.list
-%{expand:%%global _find_debuginfo_opts %{?_find_debuginfo_opts} -p '.*%{_sbindir}/bpftool.*(\.debug)?|XXX' -o bpftool-debugfiles.list}
 
 %debuginfo_template -n kernel-tools
 %files -n kernel-tools-debuginfo -f kernel-tools-debugfiles.list
@@ -516,11 +506,6 @@ pushd tools/perf/Documentation/
 %{make} %{?_smp_mflags} man
 popd
 %endif
-
-# bpftool
-pushd tools/bpf/bpftool
-%{make}
-popd
 
 # cpupower
 chmod +x tools/power/cpupower/utils/version-gen.sh
@@ -1112,23 +1097,6 @@ fi
 %{_libdir}/libcpupower.so
 %{_includedir}/cpufreq.h
 %{_includedir}/cpuidle.h
-
-%files -n bpftool
-%{_sbindir}/bpftool
-%{_sysconfdir}/bash_completion.d/bpftool
-%{_mandir}/man8/bpftool-cgroup.8.gz
-%{_mandir}/man8/bpftool-map.8.gz
-%{_mandir}/man8/bpftool-prog.8.gz
-%{_mandir}/man8/bpftool-perf.8.gz
-%{_mandir}/man8/bpftool.8.gz
-%{_mandir}/man8/bpftool-btf.8.gz
-%{_mandir}/man8/bpftool-feature.8.gz
-%{_mandir}/man8/bpftool-gen.8.gz
-%{_mandir}/man8/bpftool-iter.8.gz
-%{_mandir}/man8/bpftool-link.8.gz
-%{_mandir}/man8/bpftool-net.8.gz
-%{_mandir}/man8/bpftool-struct_ops.8.gz
-%license linux-%{KernelVer}/COPYING
 
 %if 0%{?with_source}
 %files source

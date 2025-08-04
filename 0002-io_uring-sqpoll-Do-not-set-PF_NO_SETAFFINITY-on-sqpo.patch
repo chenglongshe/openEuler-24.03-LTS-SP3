@@ -1,0 +1,51 @@
+From 00217e9a015b1d2fea9deccd0311be4758cc0d7e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Michal=20Koutn=C3=BD?= <mkoutny@suse.com>
+Date: Mon, 26 May 2025 14:38:04 +0800
+Subject: [PATCH] io_uring/sqpoll: Do not set PF_NO_SETAFFINITY on sqpoll
+ threads
+
+commit a5fc1441af7719e93dc7a638a960befb694ade89
+
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+mainline inclusion
+from mainline-v6.3-rc3
+category: bugfix
+bugzilla: https://gitee.com/openeuler/kernel/issues/IC6ES1
+
+--------------------------------
+
+Users may specify a CPU where the sqpoll thread would run. This may
+conflict with cpuset operations because of strict PF_NO_SETAFFINITY
+requirement. That flag is unnecessary for polling "kernel" threads, see
+the reasoning in commit 01e68ce08a30 ("io_uring/io-wq: stop setting
+PF_NO_SETAFFINITY on io-wq workers"). Drop the flag on poll threads too.
+
+Fixes: 01e68ce08a30 ("io_uring/io-wq: stop setting PF_NO_SETAFFINITY on io-wq workers")
+Link: https://lore.kernel.org/all/20230314162559.pnyxdllzgw7jozgx@blackpad/
+Signed-off-by: Michal Koutný <mkoutny@suse.com>
+Link: https://lore.kernel.org/r/20230314183332.25834-1-mkoutny@suse.com
+Signed-off-by: Jens Axboe <axboe@kernel.dk>
+Signed-off-by: Li Lingfeng <lilingfeng3@huawei.com>
+Signed-off-by: Yue Haibing <yuehaibing@huawei.com>
+---
+ io_uring/sqpoll.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/io_uring/sqpoll.c b/io_uring/sqpoll.c
+index a0bb6142a..d152108c5 100644
+--- a/io_uring/sqpoll.c
++++ b/io_uring/sqpoll.c
+@@ -239,7 +239,6 @@ static int io_sq_thread(void *data)
+ 		set_cpus_allowed_ptr(current, cpu_online_mask);
+ 		sqd->sq_cpu = raw_smp_processor_id();
+ 	}
+-	current->flags |= PF_NO_SETAFFINITY;
+ 
+ 	/*
+ 	 * Force audit context to get setup, in case we do prep side async
+-- 
+2.20.1
+

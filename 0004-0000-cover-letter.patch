@@ -1,0 +1,52 @@
+From 0a51b3821467fed430fcf269677f3845fe01fcf1 Mon Sep 17 00:00:00 2001
+From: Zhang Qiao <zhangqiao22@huawei.com>
+Date: Tue, 18 Nov 2025 11:42:11 +0800
+Subject: [PATCH v3 0/5] Intrduce soft domain scheduler v3
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+
+Changes vs. v2:
+1. Added comments about offline_soft_domain()
+2. Fixed UAF issue related to soft_domain_ctx.mask
+
+Changes vs. v1:
+1. Add cgroupv2 interfaces for soft domain scheduling
+2. Defer allocation of task_group's soft_domain_ctx until enabling
+3. Adjust code style to align with kernel conventions
+4. Add validation: Prohibit enabling domain scheduling when
+   cpu.soft_domain_nr_cpu is unconfigured
+5. Fix a bug in soft_domain_cache_hot()
+
+Chen Yu (2):
+  sched/topology: Assign sd_share for all non NUMA sched domains
+  sched/fair: Record per-LLC utilization to guide cache-aware scheduling
+    decisions
+
+K Prateek Nayak (1):
+  sched/topology: Introduce sg->shared
+
+Zhang Qiao (2):
+  downstream: sched: Support soft domain
+  downstream: sched: Inhibit soft domain scheduling when overutil
+
+ config.aarch64                 |   2 +
+ config.aarch64-64k             |   2 +
+ config.x86_64                  |   1 +
+ include/linux/sched/topology.h |   6 +
+ init/Kconfig                   |  12 +
+ kernel/sched/Makefile          |   1 +
+ kernel/sched/core.c            |  98 ++++++++
+ kernel/sched/debug.c           |   5 +
+ kernel/sched/fair.c            |  99 ++++++++
+ kernel/sched/features.h        |   4 +
+ kernel/sched/sched.h           |  72 ++++++
+ kernel/sched/soft_domain.c     | 431 +++++++++++++++++++++++++++++++++
+ kernel/sched/topology.c        |  31 ++-
+ 13 files changed, 762 insertions(+), 2 deletions(-)
+ create mode 100644 kernel/sched/soft_domain.c
+
+-- 
+2.18.0.huawei.25
+

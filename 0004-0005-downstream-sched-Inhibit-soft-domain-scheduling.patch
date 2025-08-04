@@ -1,0 +1,204 @@
+From 0a51b3821467fed430fcf269677f3845fe01fcf1 Mon Sep 17 00:00:00 2001
+From: Zhang Qiao <zhangqiao22@huawei.com>
+Date: Wed, 29 Oct 2025 16:54:15 +0800
+Subject: [PATCH v3 5/5] downstream: sched: Inhibit soft domain scheduling when
+ overutil
+
+Soft domain scheduling affects task migration. When a CPU is in
+overutilized state(default 85%, tuned via
+/sys/kernel/debug/sched/soft_domain_overutil_pct), tasks may struggle to
+migrate to idle LLCs, leading to scheduling latency degradation. To
+mitigate this, allow tasks to migrate to idle CPUs when the src CPU's
+LLC is overutilized; meanwhile, to prevent tasks from migrating back to
+the prefer LLC during wakeup, temporarily inhibit soft domain
+scheduling.
+
+Signed-off-by: Zhang Qiao <zhangqiao22@huawei.com>
+---
+ kernel/sched/debug.c       |  5 +++
+ kernel/sched/fair.c        | 11 ++++++-
+ kernel/sched/sched.h       | 14 +++++++++
+ kernel/sched/soft_domain.c | 64 +++++++++++++++++++++++++++++++++++++-
+ 4 files changed, 92 insertions(+), 2 deletions(-)
+
+diff --git a/kernel/sched/debug.c b/kernel/sched/debug.c
+index 753c85e044..42b505bf9a 100644
+--- a/kernel/sched/debug.c
++++ b/kernel/sched/debug.c
+@@ -335,6 +335,11 @@ static __init int sched_init_debug(void)
+ 	debugfs_create_u32("scan_size_mb", 0644, numa, &sysctl_numa_balancing_scan_size);
+ #endif
+ 
++#ifdef CONFIG_SCHED_SOFT_DOMAIN
++	debugfs_create_u32("soft_domain_overutil_pct", 0644, debugfs_sched,
++			   &soft_domain_overutil_pct);
++#endif
++
+ 	debugfs_create_file("debug", 0444, debugfs_sched, NULL, &sched_debug_fops);
+ 
+ 	return 0;
+diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
+index 8272e26a60..903a15f1f8 100644
+--- a/kernel/sched/fair.c
++++ b/kernel/sched/fair.c
+@@ -6543,6 +6543,9 @@ static int select_idle_cpu(struct task_struct *p, struct sched_domain *sd, bool
+ 		if (tg->sf_ctx.nid != 0) {
+ 			struct cpumask *tmpmask = tg->sf_ctx.mask;
+ 
++			if (!cpumask_test_cpu(target, tmpmask))
++				goto skip_prefer;
++
+ 			for_each_cpu_wrap(cpu, tmpmask, target + 1) {
+ 				if (!cpumask_test_cpu(cpu, cpus))
+ 					continue;
+@@ -6567,6 +6570,7 @@ static int select_idle_cpu(struct task_struct *p, struct sched_domain *sd, bool
+ 			cpumask_andnot(cpus, cpus, tmpmask);
+ 		}
+ 	}
++skip_prefer:
+ #endif
+ 
+ 	if (static_branch_unlikely(&sched_cluster_active)) {
+@@ -8024,6 +8028,11 @@ static int task_hot(struct task_struct *p, struct lb_env *env)
+ 	if (env->sd->flags & SD_SHARE_CPUCAPACITY)
+ 		return 0;
+ 
++	if (soft_domain_enabled()) {
++		if (soft_domain_cache_hot(p, env->src_cpu, env->dst_cpu))
++			return 1;
++	}
++
+ 	/*
+ 	 * Buddy candidates are cache hot:
+ 	 */
+@@ -9017,7 +9026,7 @@ static void record_sg_llc_stats(struct lb_env *env,
+ 	struct sched_domain *sd = env->sd->child;
+ 	struct sched_domain_shared *sd_share;
+ 
+-	if (!sched_feat(SOFT_DOMAIN) || env->idle == CPU_NEWLY_IDLE)
++	if (!soft_domain_enabled() || env->idle == CPU_NEWLY_IDLE)
+ 		return;
+ 
+ 	/* only care about sched domains spanning a LLC */
+diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
+index e4f90c4898..8256cc1c67 100644
+--- a/kernel/sched/sched.h
++++ b/kernel/sched/sched.h
+@@ -3221,6 +3221,12 @@ extern void sched_dynamic_update(int mode);
+ #endif
+ 
+ #ifdef CONFIG_SCHED_SOFT_DOMAIN
++
++extern int soft_domain_overutil_pct;
++
++#define soft_domain_overutil(util_avg, capacity, overutil_pct) \
++	((util_avg) * 100 > (capacity) * (overutil_pct))
++
+ int init_soft_domain(struct task_group *tg, struct task_group *parent);
+ void offline_soft_domain(struct task_group *tg);
+ int sched_group_set_soft_domain(struct task_group *tg, long val);
+@@ -3233,6 +3239,8 @@ static inline bool soft_domain_enabled(void)
+ 
+ int wake_soft_domain(struct task_struct *p, int target, int *cpu, int sd_flags);
+ 
++int soft_domain_cache_hot(struct task_struct *p, int src_cpu, int dst_cpu);
++
+ #else
+ 
+ static inline void init_soft_domain(struct task_group *tg, struct task_group *parent) { }
+@@ -3247,4 +3255,10 @@ static inline int wake_soft_domain(struct task_struct *p, int target,
+ 	return target;
+ }
+ 
++static inline
++int soft_domain_cache_hot(struct task_struct *p, int src_cpu, int dst_cpu)
++{
++	return 0;
++}
++
+ #endif
+diff --git a/kernel/sched/soft_domain.c b/kernel/sched/soft_domain.c
+index 0f1b92819e..d7d877480d 100644
+--- a/kernel/sched/soft_domain.c
++++ b/kernel/sched/soft_domain.c
+@@ -342,6 +342,68 @@ void offline_soft_domain(struct task_group *tg)
+ 	mutex_unlock(&soft_domain_mutex);
+ }
+ 
++/*
++ * Determine whether to migrate a task outside the soft domain.
++ * If src CPU is in the soft domain and its LLC is overutilized,
++ * do not restrict task migration.
++ * If util exceeds 85%, it is in overutilized state, adjustable
++ * via parameter @soft_domain_overutil_pct.
++ *
++ * Return 1 means task need not migrate, prefers to stay on src CPU.
++ * Return 0 means follow the generic load balancer.
++ */
++
++int soft_domain_overutil_pct = 85;
++
++int soft_domain_cache_hot(struct task_struct *p, int src_cpu, int dst_cpu)
++{
++	struct soft_domain_ctx *ctx = &task_group(p)->sf_ctx;
++	struct sched_domain_shared *sds;
++
++	/* soft domain disabled, just return. */
++	if (!ctx || !ctx->nid)
++		return 0;
++
++	/*
++	 * If dst_cpu is in the domain or src_cpu is outside it,
++	 * these cases are not migrating a task outside the domain,
++	 * do not restrict them.
++	 */
++	if (cpumask_test_cpu(dst_cpu, ctx->mask) ||
++	    !cpumask_test_cpu(src_cpu, ctx->mask))
++		return 0;
++
++	sds = rcu_dereference(per_cpu(sd_llc_shared, src_cpu));
++	if (!sds)
++		return 0;
++
++	/*
++	 * Moving out of the soft domain:
++	 * if src CPU's llc isn't overutil, prefers to stay on src CPU.
++	 */
++	return !soft_domain_overutil(READ_ONCE(sds->util_avg),
++				    READ_ONCE(sds->capacity),
++				    soft_domain_overutil_pct);
++}
++
++static int can_prefer_soft_domain(struct task_struct *p, struct cpumask *mask)
++{
++	struct sched_domain_shared *sds;
++
++	sds = rcu_dereference(per_cpu(sd_llc_shared, cpumask_first(mask)));
++	if (!sds)
++		return 0;
++
++	/*
++	 * When soft domain's LLC is not overutilized, try preferred CPU
++	 * selection. Reserve a 20% margin here to avoid conflicts with
++	 * load balance behavior causing frequent task migrations.
++	 */
++	return !soft_domain_overutil(READ_ONCE(sds->util_avg),
++				     READ_ONCE(sds->capacity),
++				     max(0, soft_domain_overutil_pct - 20));
++}
++
+ DECLARE_PER_CPU(cpumask_var_t, select_idle_mask);
+ 
+ int wake_soft_domain(struct task_struct *p, int target, int *cpu, int sd_flags)
+@@ -357,7 +419,7 @@ int wake_soft_domain(struct task_struct *p, int target, int *cpu, int sd_flags)
+ 	cpumask_and(mask, mask, cpu_active_mask);
+ 	if (cpumask_empty(mask) || cpumask_test_cpu(target, mask))
+ 		goto prefer;
+-	else
++	else if (can_prefer_soft_domain(p, mask))
+ 		target = cpumask_any_and_distribute(mask, mask);
+ 
+ prefer:
+-- 
+2.18.0.huawei.25
+

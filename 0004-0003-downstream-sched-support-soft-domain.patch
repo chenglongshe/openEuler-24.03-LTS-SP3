@@ -1,0 +1,801 @@
+From 1bfbd62a0548214626ccab8d9e44ae4e062eb7c2 Mon Sep 17 00:00:00 2001
+From: Zhang Qiao <zhangqiao22@huawei.com>
+Date: Mon, 30 Jun 2025 15:10:48 +0800
+Subject: [PATCH v3 3/5] downstream: sched: Support soft domain
+
+On Kunpeng server, each LLC domain contains multiple clusters. When
+multiple services are deployed within the same LLC domain, their tasks
+become distributed across all clusters. This results in:
+
+1. High cache synchronization overheadbetween different tasks of the
+ same service.
+2. Severe cache contention among tasks from different services.
+
+The Soft Domain architecture partitions resources by clusters. Under
+low-load conditions, each service operates exclusively within its
+dedicated domain to prevent cross-service interference, thereby
+enhancing both CPU isolation and improving cache locality.
+
+Signed-off-by: Zhang Qiao <zhangqiao22@huawei.com>
+---
+ config.aarch64                 |   2 +
+ config.aarch64-64k             |   2 +
+ config.x86_64                  |   1 +
+ include/linux/sched/topology.h |   4 +
+ init/Kconfig                   |  12 ++
+ kernel/sched/Makefile          |   1 +
+ kernel/sched/core.c            |  98 +++++++++
+ kernel/sched/fair.c            |  39 ++++
+ kernel/sched/features.h        |   4 +
+ kernel/sched/sched.h           |  55 +++++
+ kernel/sched/soft_domain.c     | 369 +++++++++++++++++++++++++++++++++
+ 11 files changed, 587 insertions(+)
+ create mode 100644 kernel/sched/soft_domain.c
+
+diff --git a/config.aarch64 b/config.aarch64
+index 77d0ee2244..d93a951e22 100644
+--- a/config.aarch64
++++ b/config.aarch64
+@@ -150,6 +150,7 @@ CONFIG_CGROUP_SCHED=y
+ CONFIG_FAIR_GROUP_SCHED=y
+ CONFIG_CFS_BANDWIDTH=y
+ # CONFIG_RT_GROUP_SCHED is not set
++CONFIG_SCHED_SOFT_DOMAIN=y
+ CONFIG_CGROUP_PIDS=y
+ CONFIG_CGROUP_RDMA=y
+ CONFIG_CGROUP_FREEZER=y
+@@ -383,6 +384,7 @@ CONFIG_ARM64_PA_BITS=48
+ # CONFIG_CPU_BIG_ENDIAN is not set
+ CONFIG_CPU_LITTLE_ENDIAN=y
+ CONFIG_SCHED_MC=y
++CONFIG_SCHED_CLUSTER=y
+ CONFIG_SCHED_SMT=y
+ CONFIG_NR_CPUS=1024
+ CONFIG_HOTPLUG_CPU=y
+diff --git a/config.aarch64-64k b/config.aarch64-64k
+index 1fe9099bbf..da6091389b 100644
+--- a/config.aarch64-64k
++++ b/config.aarch64-64k
+@@ -150,6 +150,7 @@ CONFIG_CGROUP_SCHED=y
+ CONFIG_FAIR_GROUP_SCHED=y
+ CONFIG_CFS_BANDWIDTH=y
+ # CONFIG_RT_GROUP_SCHED is not set
++CONFIG_SCHED_SOFT_DOMAIN=y
+ CONFIG_CGROUP_PIDS=y
+ CONFIG_CGROUP_RDMA=y
+ CONFIG_CGROUP_FREEZER=y
+@@ -385,6 +386,7 @@ CONFIG_ARM64_PA_BITS=48
+ # CONFIG_CPU_BIG_ENDIAN is not set
+ CONFIG_CPU_LITTLE_ENDIAN=y
+ CONFIG_SCHED_MC=y
++CONFIG_SCHED_CLUSTER=y
+ CONFIG_SCHED_SMT=y
+ CONFIG_NR_CPUS=1024
+ CONFIG_HOTPLUG_CPU=y
+diff --git a/config.x86_64 b/config.x86_64
+index 8d9500329d..a533e22159 100644
+--- a/config.x86_64
++++ b/config.x86_64
+@@ -172,6 +172,7 @@ CONFIG_CGROUP_SCHED=y
+ CONFIG_FAIR_GROUP_SCHED=y
+ CONFIG_CFS_BANDWIDTH=y
+ # CONFIG_RT_GROUP_SCHED is not set
++# CONFIG_SCHED_SOFT_DOMAIN is not set
+ CONFIG_CGROUP_PIDS=y
+ # CONFIG_CGROUP_RDMA is not set
+ CONFIG_CGROUP_FREEZER=y
+diff --git a/include/linux/sched/topology.h b/include/linux/sched/topology.h
+index ce703cae47..d294d8635f 100644
+--- a/include/linux/sched/topology.h
++++ b/include/linux/sched/topology.h
+@@ -82,6 +82,10 @@ struct sched_domain_shared {
+ 	atomic_t	nr_busy_cpus;
+ 	int		has_idle_cores;
+ 	int		nr_idle_scan;
++#ifdef CONFIG_SCHED_SOFT_DOMAIN
++	/* The number of allocated CPUs in the current domain; */
++	int		nr_used_cpu;
++#endif
+ };
+ 
+ struct sched_domain {
+diff --git a/init/Kconfig b/init/Kconfig
+index 89a47f8d97..52167947fb 100644
+--- a/init/Kconfig
++++ b/init/Kconfig
+@@ -1033,6 +1033,18 @@ config RT_GROUP_SCHED
+ 
+ endif #CGROUP_SCHED
+ 
++config SCHED_SOFT_DOMAIN
++	bool "Soft domain scheduler"
++	depends on FAIR_GROUP_SCHED
++	depends on SCHED_CLUSTER
++	default n
++	help
++	  This feature builds a CPU soft domain for each task group. Tasks are
++	  prioritized and aggregated to execute within soft domains, which optimizes
++	  resource allocation and enhances cache locality.
++
++	  If in doubt, say N.
++
+ config UCLAMP_TASK_GROUP
+ 	bool "Utilization clamping per group of tasks"
+ 	depends on CGROUP_SCHED
+diff --git a/kernel/sched/Makefile b/kernel/sched/Makefile
+index 978fcfca58..df671145b8 100644
+--- a/kernel/sched/Makefile
++++ b/kernel/sched/Makefile
+@@ -37,3 +37,4 @@ obj-$(CONFIG_MEMBARRIER) += membarrier.o
+ obj-$(CONFIG_CPU_ISOLATION) += isolation.o
+ obj-$(CONFIG_PSI) += psi.o
+ obj-$(CONFIG_SCHED_CORE) += core_sched.o
++obj-$(CONFIG_SCHED_SOFT_DOMAIN) += soft_domain.o
+diff --git a/kernel/sched/core.c b/kernel/sched/core.c
+index 5d4664c377..ffe0e06934 100644
+--- a/kernel/sched/core.c
++++ b/kernel/sched/core.c
+@@ -10005,6 +10005,20 @@ static int cpu_cgroup_css_online(struct cgroup_subsys_state *css)
+ 	return 0;
+ }
+ 
++static void cpu_cgroup_css_offline(struct cgroup_subsys_state *css)
++{
++	struct task_group *tg = css_tg(css);
++
++	/*
++	 * Disable soft domain via offline_soft_domain(), which requires
++	 * taking mutexes and might sleep.
++	 * This is best handled in css_offline() callback, as it runs in
++	 * a non-atomic context and is intended for pre-destruction cleanup
++	 * like disabling active logic such as soft domain scheduling.
++	 */
++	offline_soft_domain(tg);
++}
++
+ static void cpu_cgroup_css_released(struct cgroup_subsys_state *css)
+ {
+ 	struct task_group *tg = css_tg(css);
+@@ -10676,6 +10690,51 @@ static int cpu_override_proc_write_s64(struct cgroup_subsys_state *css,
+ #endif
+ #endif
+ 
++#ifdef CONFIG_SCHED_SOFT_DOMAIN
++
++static int cpu_soft_domain_write_s64(struct cgroup_subsys_state *css,
++				     struct cftype *cftype,
++				     s64 val)
++{
++	return sched_group_set_soft_domain(css_tg(css), val);
++}
++
++static s64 cpu_soft_domain_read_s64(struct cgroup_subsys_state *css,
++				     struct cftype *cftype)
++{
++	struct task_group *tg = css_tg(css);
++
++	return (s64)tg->sf_ctx.nid;
++}
++
++static int cpu_soft_domain_quota_write_u64(struct cgroup_subsys_state *css,
++					struct cftype *cftype, u64 val)
++{
++	return sched_group_set_soft_domain_quota(css_tg(css), val);
++}
++
++static u64 cpu_soft_domain_quota_read_u64(struct cgroup_subsys_state *css,
++					  struct cftype *cftype)
++{
++	struct task_group *tg = css_tg(css);
++
++	return (u64)tg->sf_ctx.nr_cpus;
++}
++
++static int soft_domain_cpu_list_seq_show(struct seq_file *sf, void *v)
++{
++	struct task_group *tg = css_tg(seq_css(sf));
++
++	if (!tg->sf_ctx.nid)
++		return 0;
++
++	seq_printf(sf, "%*pbl\n", cpumask_pr_args(tg->sf_ctx.mask));
++
++	return 0;
++}
++
++#endif
++
+ static struct cftype cpu_legacy_files[] = {
+ #ifdef CONFIG_FAIR_GROUP_SCHED
+ 	{
+@@ -10696,6 +10755,25 @@ static struct cftype cpu_legacy_files[] = {
+ 		.write_s64 = cpu_override_proc_write_s64,
+ 	},
+ #endif
++#ifdef CONFIG_SCHED_SOFT_DOMAIN
++	{
++		.name = "soft_domain",
++		.flags = CFTYPE_NOT_ON_ROOT,
++		.read_s64 = cpu_soft_domain_read_s64,
++		.write_s64 = cpu_soft_domain_write_s64,
++	},
++	{
++		.name = "soft_domain_nr_cpu",
++		.flags = CFTYPE_NOT_ON_ROOT,
++		.read_u64 = cpu_soft_domain_quota_read_u64,
++		.write_u64 = cpu_soft_domain_quota_write_u64,
++	},
++	{
++		.name = "soft_domain_cpu_list",
++		.flags = CFTYPE_NOT_ON_ROOT,
++		.seq_show = soft_domain_cpu_list_seq_show,
++	},
++#endif
+ #ifdef CONFIG_CFS_BANDWIDTH
+ 	{
+ 		.name = "cfs_quota_us",
+@@ -10940,6 +11018,25 @@ static struct cftype cpu_files[] = {
+ 		.seq_show = cpu_uclamp_max_show,
+ 		.write = cpu_uclamp_max_write,
+ 	},
++#endif
++#ifdef CONFIG_SCHED_SOFT_DOMAIN
++	{
++		.name = "soft_domain",
++		.flags = CFTYPE_NOT_ON_ROOT,
++		.read_s64 = cpu_soft_domain_read_s64,
++		.write_s64 = cpu_soft_domain_write_s64,
++	},
++	{
++		.name = "soft_domain_nr_cpu",
++		.flags = CFTYPE_NOT_ON_ROOT,
++		.read_u64 = cpu_soft_domain_quota_read_u64,
++		.write_u64 = cpu_soft_domain_quota_write_u64,
++	},
++	{
++		.name = "soft_domain_cpu_list",
++		.flags = CFTYPE_NOT_ON_ROOT,
++		.seq_show = soft_domain_cpu_list_seq_show,
++	},
+ #endif
+ 	{ }	/* terminate */
+ };
+@@ -10947,6 +11044,7 @@ static struct cftype cpu_files[] = {
+ struct cgroup_subsys cpu_cgrp_subsys = {
+ 	.css_alloc	= cpu_cgroup_css_alloc,
+ 	.css_online	= cpu_cgroup_css_online,
++	.css_offline	= cpu_cgroup_css_offline,
+ 	.css_released	= cpu_cgroup_css_released,
+ 	.css_free	= cpu_cgroup_css_free,
+ 	.css_extra_stat_show = cpu_extra_stat_show,
+diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
+index 7647cd9904..0647c54b2d 100644
+--- a/kernel/sched/fair.c
++++ b/kernel/sched/fair.c
+@@ -6536,6 +6536,39 @@ static int select_idle_cpu(struct task_struct *p, struct sched_domain *sd, bool
+ 		}
+ 	}
+ 
++#ifdef CONFIG_SCHED_SOFT_DOMAIN
++	if (soft_domain_enabled()) {
++		struct task_group *tg = task_group(p);
++
++		if (tg->sf_ctx.nid != 0) {
++			struct cpumask *tmpmask = tg->sf_ctx.mask;
++
++			for_each_cpu_wrap(cpu, tmpmask, target + 1) {
++				if (!cpumask_test_cpu(cpu, cpus))
++					continue;
++
++				if (has_idle_core) {
++					i = select_idle_core(p, cpu, cpus, &idle_cpu);
++					if ((unsigned int)i < nr_cpumask_bits)
++						return i;
++
++				} else {
++					if (--nr <= 0)
++						return -1;
++					i = __select_idle_cpu(cpu, p);
++					if ((unsigned int)i < nr_cpumask_bits)
++						return i;
++				}
++			}
++
++			if (idle_cpu != -1)
++				return idle_cpu;
++
++			cpumask_andnot(cpus, cpus, tmpmask);
++		}
++	}
++#endif
++
+ 	if (static_branch_unlikely(&sched_cluster_active)) {
+ 		struct sched_group *sg = sd->groups;
+ 
+@@ -7234,6 +7267,10 @@ select_task_rq_fair(struct task_struct *p, int prev_cpu, int wake_flags)
+ 	}
+ 
+ 	rcu_read_lock();
++
++	if (soft_domain_enabled())
++		new_cpu = prev_cpu = wake_soft_domain(p, prev_cpu, &cpu, sd_flag);
++
+ 	for_each_domain(cpu, tmp) {
+ 		/*
+ 		 * If both 'cpu' and 'prev_cpu' are part of this domain,
+@@ -11875,6 +11912,8 @@ int alloc_fair_sched_group(struct task_group *tg, struct task_group *parent)
+ 
+ 	init_cfs_bandwidth(tg_cfs_bandwidth(tg));
+ 
++	init_soft_domain(tg, parent);
++
+ 	for_each_possible_cpu(i) {
+ 		cfs_rq = kzalloc_node(sizeof(struct cfs_rq),
+ 				      GFP_KERNEL, cpu_to_node(i));
+diff --git a/kernel/sched/features.h b/kernel/sched/features.h
+index 342f21e136..8c1d34adc3 100644
+--- a/kernel/sched/features.h
++++ b/kernel/sched/features.h
+@@ -104,3 +104,7 @@ SCHED_FEAT(BASE_SLICE, true)
+  */
+ SCHED_FEAT(PREFER_HIGH_WEIGHT, true)
+ #endif
++
++#ifdef CONFIG_SCHED_SOFT_DOMAIN
++SCHED_FEAT(SOFT_DOMAIN, false)
++#endif
+diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
+index b689132b24..e4f90c4898 100644
+--- a/kernel/sched/sched.h
++++ b/kernel/sched/sched.h
+@@ -386,6 +386,30 @@ struct cfs_bandwidth {
+ #endif
+ };
+ 
++#ifdef CONFIG_SCHED_SOFT_DOMAIN
++
++struct soft_domain_ctx {
++	/*
++	 * The node ID of the prefer domain (specified by the user):
++	 * 1) 0 indicates disabled;
++	 * 2) -1 indicates enabled but NUMA node isn't specified;
++	 * 3) > 0 indicates a NUMA node is specified, For example, nid
++	 *    is 1, the prefer domain is the CPU subset of NUMA 0.
++	 */
++	int			nid;
++
++	/*
++	 * The number of CPUs for the soft_domain:
++	 * the actually allocated domain will be greater than or
++	 * equal to this value. If not specified by user space,
++	 * it defaults to the CPU quota of this group.
++	 */
++	int			nr_cpus;
++	/* prefer cpumask. */
++	struct cpumask		*mask;
++};
++#endif
++
+ /* Task group related information */
+ struct task_group {
+ 	struct cgroup_subsys_state css;
+@@ -441,6 +465,9 @@ struct task_group {
+ 	struct uclamp_se	uclamp[UCLAMP_CNT];
+ #endif
+ 
++#ifdef CONFIG_SCHED_SOFT_DOMAIN
++	struct soft_domain_ctx	sf_ctx;
++#endif
+ };
+ 
+ #ifdef CONFIG_FAIR_GROUP_SCHED
+@@ -3193,3 +3220,31 @@ extern int sched_dynamic_mode(const char *str);
+ extern void sched_dynamic_update(int mode);
+ #endif
+ 
++#ifdef CONFIG_SCHED_SOFT_DOMAIN
++int init_soft_domain(struct task_group *tg, struct task_group *parent);
++void offline_soft_domain(struct task_group *tg);
++int sched_group_set_soft_domain(struct task_group *tg, long val);
++int sched_group_set_soft_domain_quota(struct task_group *tg, long val);
++
++static inline bool soft_domain_enabled(void)
++{
++	return sched_feat(SOFT_DOMAIN);
++}
++
++int wake_soft_domain(struct task_struct *p, int target, int *cpu, int sd_flags);
++
++#else
++
++static inline void init_soft_domain(struct task_group *tg, struct task_group *parent) { }
++
++static inline void offline_soft_domain(struct task_group *tg) { }
++
++static inline bool soft_domain_enabled(void) { return false; }
++
++static inline int wake_soft_domain(struct task_struct *p, int target,
++				   int *cpu, int sd_flags)
++{
++	return target;
++}
++
++#endif
+diff --git a/kernel/sched/soft_domain.c b/kernel/sched/soft_domain.c
+new file mode 100644
+index 0000000000..0f1b92819e
+--- /dev/null
++++ b/kernel/sched/soft_domain.c
+@@ -0,0 +1,369 @@
++// SPDX-License-Identifier: GPL-2.0+
++/*
++ * Common code for Soft Domain Scheduling
++ *
++ * Copyright (C) 2025-2025 Huawei Technologies Co., Ltd
++ *
++ * This program is free software; you can redistribute it and/or modify it
++ * under the terms and conditions of the GNU General Public License,
++ * version 2, as published by the Free Software Foundation.
++ *
++ * This program is distributed in the hope it will be useful, but WITHOUT
++ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
++ * FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for
++ * more details.
++ *
++ */
++
++
++#include <linux/sched/topology.h>
++#include <linux/sched/isolation.h>
++
++#include "sched.h"
++
++static cpumask_var_t soft_domain_tmpmask;
++
++static DEFINE_MUTEX(soft_domain_mutex);
++
++struct soft_domain_args {
++	int nid;
++	int nr_cpu;
++	struct cpumask *cpus;
++};
++
++static int tg_set_soft_domain(struct task_group *tg, void *data)
++{
++	struct soft_domain_args *args = (struct soft_domain_args *)data;
++	struct soft_domain_ctx *sf_ctx = &tg->sf_ctx;
++
++	if (args->nid) {
++		sf_ctx->mask = args->cpus;
++		sf_ctx->nr_cpus = args->nr_cpu;
++		sf_ctx->nid = args->nid;
++	} else {
++		sf_ctx->nid = 0;
++		sf_ctx->mask = cpu_none_mask;
++	}
++
++	return 0;
++}
++
++static int __check_nid_args(struct task_group *tg, void *data)
++{
++	return !!tg->sf_ctx.nid;
++}
++
++/*
++ * If children has enabled softdomain, Ancestor nodes cannot be enabled repeatedly.
++ */
++static int check_nid_args(struct task_group *tg)
++{
++	int ret;
++
++	rcu_read_lock();
++	ret = walk_tg_tree_from(tg, __check_nid_args, tg_nop, NULL);
++	rcu_read_unlock();
++
++	return ret;
++}
++
++static inline struct sched_domain *numa_domain(int nid)
++{
++	unsigned int cpu = cpumask_first_and(cpumask_of_node(nid),
++				    housekeeping_cpumask(HK_TYPE_DOMAIN));
++
++	return cpu < nr_cpumask_bits ? rcu_dereference(per_cpu(sd_numa, cpu)) : NULL;
++}
++
++static struct sched_domain *select_idlest_node(int nid)
++{
++	struct sched_domain *idlest = NULL;
++	int min_nr_cpus = INT_MAX;
++	int i;
++
++	/* Specify a NUMA node by @nid. */
++	if (nid != -1) {
++		idlest = numa_domain(nid - 1);
++
++		return idlest != NULL ? idlest->child : NULL;
++	}
++
++	for (i = 0; i < nr_node_ids; i++) {
++		struct sched_domain *sd;
++		int nr_used_cpus;
++
++		sd = numa_domain(i);
++		if (!sd)
++			continue;
++
++		nr_used_cpus = sd->child->shared->nr_used_cpu;
++		if (nr_used_cpus < min_nr_cpus) {
++			min_nr_cpus = nr_used_cpus;
++			idlest = sd->child;
++		}
++	}
++
++	return idlest;
++}
++
++static struct sched_domain *select_idlest_domain(int nid, unsigned int nr_cpu)
++{
++	struct sched_domain *idlest = NULL, *tmp;
++	int new_cpu;
++
++	idlest = select_idlest_node(nid);
++	if (!idlest)
++		return NULL;
++
++	do {
++		struct sched_group *sg = idlest->groups, *idlest_sg = NULL;
++		int min_nr_cpus = INT_MAX;
++
++		/* Select a child domain. */
++		do {
++			int nr_used_cpus;
++
++			if (sg->group_weight < nr_cpu || !sg->shared)
++				continue;
++
++			nr_used_cpus = sg->shared->nr_used_cpu;
++			if (nr_used_cpus < min_nr_cpus) {
++				min_nr_cpus = nr_used_cpus;
++				idlest_sg = sg;
++			}
++
++		} while (sg = sg->next, sg != idlest->groups);
++
++		/*
++		 * No suitable sched_group was found, so break the traversal
++		 * and select the current domain.
++		 */
++		if (!idlest_sg)
++			break;
++
++		/* Try balancing at a lower domain level of 'new_cpu': */
++		new_cpu = cpumask_first(sched_group_span(idlest_sg));
++		for_each_domain(new_cpu, tmp) {
++			if (tmp->span_weight > idlest_sg->group_weight)
++				break;
++
++			idlest = tmp;
++		}
++
++	/* Traverse until reaching the SMT domain. */
++	} while (idlest->child != NULL &&
++		 !(idlest->child->flags & SD_SHARE_CPUCAPACITY));
++
++	return idlest;
++}
++
++static int __sched_group_set_soft_domain(struct task_group *tg, int nid)
++{
++	struct sched_domain *idlest = NULL, *sd;
++	struct soft_domain_args args = { 0 };
++	struct soft_domain_ctx *sf_ctx = &tg->sf_ctx;
++	struct cpumask *mask = NULL;
++	int nr_cpus;
++
++	/* First use, initialize and allocate memory. */
++	if (!cpumask_available(soft_domain_tmpmask) &&
++	    !zalloc_cpumask_var(&soft_domain_tmpmask, GFP_KERNEL))
++		return -ENOMEM;
++
++	if (check_nid_args(tg))
++		return -EINVAL;
++
++	if (!sf_ctx->nr_cpus)
++		return -EINVAL;
++
++	mask = kzalloc(cpumask_size(), GFP_KERNEL);
++	if (!mask)
++		return -ENOMEM;
++
++	rcu_read_lock();
++
++	nr_cpus = sf_ctx->nr_cpus;
++	idlest = select_idlest_domain(nid, nr_cpus);
++	if (!idlest) {
++		rcu_read_unlock();
++		kfree(mask);
++		return -EINVAL;
++	}
++
++	/* Record the allocated number of CPUs. */
++	sd = idlest;
++	while (sd) {
++		if (!sd->shared)
++			break;
++
++		sd->shared->nr_used_cpu += nr_cpus;
++		sd = sd->parent;
++	}
++
++	cpumask_copy(mask, sched_domain_span(idlest));
++	args.nid = nid;
++	args.cpus = mask;
++	args.nr_cpu = nr_cpus;
++	walk_tg_tree_from(tg, tg_set_soft_domain, tg_nop, &args);
++
++	rcu_read_unlock();
++
++	return 0;
++}
++
++static int __sched_group_unset_soft_domain(struct task_group *tg)
++{
++	struct sched_domain *sd = NULL;
++	struct soft_domain_args args = { 0 };
++	struct soft_domain_ctx *sf_ctx = NULL;
++	struct cpumask *mask = NULL;
++	int cpu, nr_cpu;
++
++	/* If parent has set soft domain (nid != 0), child group can't unset itself. */
++	if (tg->parent->sf_ctx.nid != 0)
++		return -EINVAL;
++
++	rcu_read_lock();
++
++	sf_ctx = &tg->sf_ctx;
++	nr_cpu = sf_ctx->nr_cpus;
++	mask = sf_ctx->mask;
++	cpu = cpumask_first(mask);
++
++	for_each_domain(cpu, sd) {
++		if (sd->span_weight < nr_cpu ||
++			(sd->flags & SD_SHARE_CPUCAPACITY) != 0)
++			continue;
++
++		if (!sd->shared)
++			break;
++
++		sd->shared->nr_used_cpu -= nr_cpu;
++	}
++
++	args.nid = 0;
++	walk_tg_tree_from(tg, tg_set_soft_domain, tg_nop, &args);
++
++	/*
++	 * Ensure sf_ctx->mask no longer points to @mask(avoids dangling pointer)
++	 */
++	barrier();
++	kfree(mask);
++
++	rcu_read_unlock();
++
++	return 0;
++}
++
++int sched_group_set_soft_domain(struct task_group *tg, long val)
++{
++	int ret = 0;
++
++	if (val < -1 || val > nr_node_ids)
++		return -EINVAL;
++
++	mutex_lock(&soft_domain_mutex);
++
++	/* If enable or disable is repeated, directly return. */
++	if (!!tg->sf_ctx.nid == !!val)
++		goto out;
++
++	if (val == 0)
++		ret = __sched_group_unset_soft_domain(tg);
++	else
++		ret = __sched_group_set_soft_domain(tg, val);
++
++	if (!ret)
++		tg->sf_ctx.nid = val;
++
++out:
++	mutex_unlock(&soft_domain_mutex);
++
++	return ret;
++}
++
++int sched_group_set_soft_domain_quota(struct task_group *tg, long val)
++{
++	int ret = 0;
++
++	if (val > cpumask_weight(cpumask_of_node(0)))
++		return -EINVAL;
++
++	mutex_lock(&soft_domain_mutex);
++	/* When enabled, modification of nr_cpu is not supported. */
++	if (tg->sf_ctx.nid != 0) {
++		ret = -EINVAL;
++		goto out;
++	} else
++		tg->sf_ctx.nr_cpus = (int)val;
++
++out:
++	mutex_unlock(&soft_domain_mutex);
++
++	return ret;
++}
++
++int init_soft_domain(struct task_group *tg, struct task_group *parent)
++{
++	struct soft_domain_ctx *sf_ctx = &tg->sf_ctx;
++	struct soft_domain_ctx *psf_ctx = &parent->sf_ctx;
++
++	mutex_lock(&soft_domain_mutex);
++	if (psf_ctx->nid != 0) {
++		sf_ctx->nr_cpus = psf_ctx->nr_cpus;
++		sf_ctx->mask = psf_ctx->mask;
++		sf_ctx->nid = psf_ctx->nid;
++	} else {
++		sf_ctx->nid = 0;
++		sf_ctx->mask = cpu_none_mask;
++	}
++
++	mutex_unlock(&soft_domain_mutex);
++
++	return 0;
++}
++
++void offline_soft_domain(struct task_group *tg)
++{
++	struct soft_domain_ctx *sf_ctx = NULL;
++	struct soft_domain_ctx *psf_ctx = NULL;
++
++	mutex_lock(&soft_domain_mutex);
++	sf_ctx = &tg->sf_ctx;
++	if (sf_ctx->nid != 0) {
++		/*
++		 * parent group is not set, this group set
++		 * soft domain by user.
++		 */
++		psf_ctx = &tg->parent->sf_ctx;
++		if (psf_ctx->nid == 0)
++			__sched_group_unset_soft_domain(tg);
++	}
++	mutex_unlock(&soft_domain_mutex);
++}
++
++DECLARE_PER_CPU(cpumask_var_t, select_idle_mask);
++
++int wake_soft_domain(struct task_struct *p, int target, int *cpu, int sd_flags)
++{
++	struct cpumask *mask = this_cpu_cpumask_var_ptr(select_idle_mask);
++	struct soft_domain_ctx *ctx = NULL;
++
++	ctx = &task_group(p)->sf_ctx;
++	if (!ctx || ctx->nid == 0)
++		goto out;
++
++	cpumask_and(mask, ctx->mask, p->cpus_ptr);
++	cpumask_and(mask, mask, cpu_active_mask);
++	if (cpumask_empty(mask) || cpumask_test_cpu(target, mask))
++		goto prefer;
++	else
++		target = cpumask_any_and_distribute(mask, mask);
++
++prefer:
++	if (sd_flags & SD_BALANCE_FORK)
++		*cpu = target;
++out:
++
++	return target;
++}
+-- 
+2.18.0.huawei.25
+

@@ -1,0 +1,296 @@
+From a2505e287bd260f975786e72e56f22165ae25fe5 Mon Sep 17 00:00:00 2001
+From: ChenZhen <chenzhen126@huawei.com>
+Date: Fri, 11 Jul 2025 11:22:11 +0800
+Subject: [PATCH] io_uring: Support forcing sq thread to be idle and woken up
+ by hrtimer
+
+This patch adds one option IORING_SETUP_SQ_THREAD_IDLE for io_uring user
+program to reduce cpu usage of sq thread.
+When enabled, sq polling thread will try to be idle. a hrtimer will be
+created to wake up the sq thread periodically, the period can be set by
+io_uring_params.sq_thread_wakeup_period(unit: us, default 10ms).
+
+Signed-off-by: ChenZhen <chenzhen126@huawei.com>
+---
+ include/linux/io_uring_types.h |  2 ++
+ include/uapi/linux/io_uring.h  | 18 ++++++++++
+ io_uring/io_uring.c            | 24 +++++++++++--
+ io_uring/sqpoll.c              | 63 ++++++++++++++++++++++++++++++++--
+ io_uring/sqpoll.h              |  5 ++-
+ 5 files changed, 105 insertions(+), 7 deletions(-)
+
+diff --git a/include/linux/io_uring_types.h b/include/linux/io_uring_types.h
+index 37aeea266ebb..93a68a50405d 100644
+--- a/include/linux/io_uring_types.h
++++ b/include/linux/io_uring_types.h
+@@ -197,6 +197,7 @@ struct io_ring_ctx {
+ 
+ 		struct io_rings		*rings;
+ 		unsigned int		flags;
++		unsigned int		ext_flags;
+ 		enum task_work_notify_mode	notify_method;
+ 		unsigned int		compat: 1;
+ 		unsigned int		drain_next: 1;
+@@ -350,6 +351,7 @@ struct io_ring_ctx {
+ 
+ 	struct list_head		defer_list;
+ 	unsigned			sq_thread_idle;
++	ktime_t				sq_thread_wakeup_period;
+ 	/* protected by ->completion_lock */
+ 	unsigned			evfd_last_cq_tail;
+ };
+diff --git a/include/uapi/linux/io_uring.h b/include/uapi/linux/io_uring.h
+index 434f62e0fb72..e011a5f16481 100644
+--- a/include/uapi/linux/io_uring.h
++++ b/include/uapi/linux/io_uring.h
+@@ -172,6 +172,13 @@ enum {
+  * try to do it just before it is needed.
+  */
+ #define IORING_SETUP_DEFER_TASKRUN	(1U << 13)
++#define IORING_SETUP_EXT_PARAM		(1U << 31) /* extended param */
++
++/*
++ * io_uring_setup() extended flags
++ */
++/* Force SQ thread to be idle, waiting for periodic wake-up */
++#define IORING_SETUP_SQ_THREAD_FORCE_IDLE	(1U << 0)
+ 
+ enum io_uring_op {
+ 	IORING_OP_NOP,
+@@ -454,6 +461,17 @@ struct io_uring_params {
+ 	struct io_cqring_offsets cq_off;
+ };
+ 
++struct io_uring_params_ext {
++	__u32 flags;
++	__u32 sq_thread_wakeup_period;
++	__u32 resv[6];
++};
++
++struct io_uring_params_full {
++	struct io_uring_params p;
++	struct io_uring_params_ext ext_p;
++};
++
+ /*
+  * io_uring_params->features flags
+  */
+diff --git a/io_uring/io_uring.c b/io_uring/io_uring.c
+index 353c35987b06..ce7b5f17e4cf 100644
+--- a/io_uring/io_uring.c
++++ b/io_uring/io_uring.c
+@@ -3455,6 +3455,7 @@ static struct file *io_uring_get_file(struct io_ring_ctx *ctx)
+ }
+ 
+ static __cold int io_uring_create(unsigned entries, struct io_uring_params *p,
++				  struct io_uring_params_ext *ext_p,
+ 				  struct io_uring_params __user *params)
+ {
+ 	struct io_ring_ctx *ctx;
+@@ -3512,6 +3513,7 @@ static __cold int io_uring_create(unsigned entries, struct io_uring_params *p,
+ 	    !(ctx->flags & IORING_SETUP_SQPOLL))
+ 		ctx->syscall_iopoll = 1;
+ 
++	ctx->ext_flags = ext_p->flags;
+ 	ctx->compat = in_compat_syscall();
+ 	if (!ns_capable_noaudit(&init_user_ns, CAP_IPC_LOCK))
+ 		ctx->user = get_uid(current_user());
+@@ -3560,7 +3562,7 @@ static __cold int io_uring_create(unsigned entries, struct io_uring_params *p,
+ 	if (ret)
+ 		goto err;
+ 
+-	ret = io_sq_offload_create(ctx, p);
++	ret = io_sq_offload_create(ctx, p, ext_p);
+ 	if (ret)
+ 		goto err;
+ 	/* always set a rsrc node */
+@@ -3636,6 +3638,7 @@ static __cold int io_uring_create(unsigned entries, struct io_uring_params *p,
+ static long io_uring_setup(u32 entries, struct io_uring_params __user *params)
+ {
+ 	struct io_uring_params p;
++	struct io_uring_params_ext ext_p = {};
+ 	int i;
+ 
+ 	if (copy_from_user(&p, params, sizeof(p)))
+@@ -3651,10 +3654,25 @@ static long io_uring_setup(u32 entries, struct io_uring_params __user *params)
+ 			IORING_SETUP_R_DISABLED | IORING_SETUP_SUBMIT_ALL |
+ 			IORING_SETUP_COOP_TASKRUN | IORING_SETUP_TASKRUN_FLAG |
+ 			IORING_SETUP_SQE128 | IORING_SETUP_CQE32 |
+-			IORING_SETUP_SINGLE_ISSUER | IORING_SETUP_DEFER_TASKRUN))
++			IORING_SETUP_SINGLE_ISSUER | IORING_SETUP_DEFER_TASKRUN |
++			IORING_SETUP_EXT_PARAM))
+ 		return -EINVAL;
+ 
+-	return io_uring_create(entries, &p, params);
++	if (p.flags & IORING_SETUP_EXT_PARAM) {
++		if (copy_from_user(&ext_p, (void __user *)params +
++				   offsetof(struct io_uring_params_full, ext_p),
++				   sizeof(ext_p)))
++			return -EFAULT;
++		for (i = 0; i < ARRAY_SIZE(ext_p.resv); i++) {
++			if (ext_p.resv[i])
++				return -EINVAL;
++		}
++
++		if (ext_p.flags & ~(IORING_SETUP_SQ_THREAD_FORCE_IDLE))
++			return -EINVAL;
++	}
++
++	return io_uring_create(entries, &p, &ext_p, params);
+ }
+ 
+ SYSCALL_DEFINE2(io_uring_setup, u32, entries,
+diff --git a/io_uring/sqpoll.c b/io_uring/sqpoll.c
+index a0bb6142afbb..049fee9ae8da 100644
+--- a/io_uring/sqpoll.c
++++ b/io_uring/sqpoll.c
+@@ -84,6 +84,25 @@ static __cold void io_sqd_update_thread_idle(struct io_sq_data *sqd)
+ 	sqd->sq_thread_idle = sq_thread_idle;
+ }
+ 
++static __cold void io_sqd_update_wakeup_period(struct io_sq_data *sqd)
++{
++	struct io_ring_ctx *ctx;
++	ktime_t sq_thread_wakeup_period = 0;
++
++	list_for_each_entry(ctx, &sqd->ctx_list, sqd_list) {
++		if (!(ctx->ext_flags & IORING_SETUP_SQ_THREAD_FORCE_IDLE))
++			continue;
++
++		if (!sq_thread_wakeup_period) {
++			sq_thread_wakeup_period = ctx->sq_thread_wakeup_period;
++			continue;
++		}
++		sq_thread_wakeup_period = min(sq_thread_wakeup_period,
++					      ctx->sq_thread_wakeup_period);
++	}
++	WRITE_ONCE(sqd->sq_thread_wakeup_period, sq_thread_wakeup_period);
++}
++
+ void io_sq_thread_finish(struct io_ring_ctx *ctx)
+ {
+ 	struct io_sq_data *sqd = ctx->sq_data;
+@@ -92,6 +111,9 @@ void io_sq_thread_finish(struct io_ring_ctx *ctx)
+ 		io_sq_thread_park(sqd);
+ 		list_del_init(&ctx->sqd_list);
+ 		io_sqd_update_thread_idle(sqd);
++		io_sqd_update_wakeup_period(sqd);
++		if (!sqd->sq_thread_wakeup_period)
++			hrtimer_cancel(&sqd->timer);
+ 		io_sq_thread_unpark(sqd);
+ 
+ 		io_put_sq_data(sqd);
+@@ -156,6 +178,7 @@ static struct io_sq_data *io_get_sq_data(struct io_uring_params *p,
+ 	mutex_init(&sqd->lock);
+ 	init_waitqueue_head(&sqd->wait);
+ 	init_completion(&sqd->exited);
++	hrtimer_init(&sqd->timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+ 	return sqd;
+ }
+ 
+@@ -251,7 +274,7 @@ static int io_sq_thread(void *data)
+ 
+ 	mutex_lock(&sqd->lock);
+ 	while (1) {
+-		bool cap_entries, sqt_spin = false;
++		bool cap_entries, sqt_spin = false, force_idle = false;
+ 
+ 		if (io_sqd_events_pending(sqd) || signal_pending(current)) {
+ 			if (io_sqd_handle_event(sqd))
+@@ -263,13 +286,18 @@ static int io_sq_thread(void *data)
+ 		list_for_each_entry(ctx, &sqd->ctx_list, sqd_list) {
+ 			int ret = __io_sq_thread(ctx, cap_entries);
+ 
++			if (ctx->ext_flags & IORING_SETUP_SQ_THREAD_FORCE_IDLE) {
++				force_idle = true;
++				continue;
++			}
++
+ 			if (!sqt_spin && (ret > 0 || !wq_list_empty(&ctx->iopoll_list)))
+ 				sqt_spin = true;
+ 		}
+ 		if (io_run_task_work())
+ 			sqt_spin = true;
+ 
+-		if (sqt_spin || !time_after(jiffies, timeout)) {
++		if (!force_idle && (sqt_spin || !time_after(jiffies, timeout))) {
+ 			if (sqt_spin)
+ 				timeout = jiffies + sqd->sq_thread_idle;
+ 			if (unlikely(need_resched())) {
+@@ -350,8 +378,21 @@ int io_sqpoll_wait_sq(struct io_ring_ctx *ctx)
+ 	return 0;
+ }
+ 
++static enum hrtimer_restart sq_thread_hrtimer_fn(struct hrtimer *timer)
++{
++	struct io_sq_data *sqd = container_of(timer, struct io_sq_data, timer);
++	ktime_t sq_thread_wakeup_period;
++
++	sq_thread_wakeup_period = READ_ONCE(sqd->sq_thread_wakeup_period);
++	wake_up(&sqd->wait);
++	hrtimer_forward_now(timer, sq_thread_wakeup_period);
++
++	return HRTIMER_RESTART;
++}
++
+ __cold int io_sq_offload_create(struct io_ring_ctx *ctx,
+-				struct io_uring_params *p)
++				struct io_uring_params *p,
++				struct io_uring_params_ext *ext_p)
+ {
+ 	int ret;
+ 
+@@ -390,9 +431,19 @@ __cold int io_sq_offload_create(struct io_ring_ctx *ctx,
+ 		if (!ctx->sq_thread_idle)
+ 			ctx->sq_thread_idle = HZ;
+ 
++		if (ctx->ext_flags & IORING_SETUP_SQ_THREAD_FORCE_IDLE) {
++			/* reset to make this ctx skip updating sq thread idle */
++			ctx->sq_thread_idle = 0;
++			ctx->sq_thread_wakeup_period =
++				ns_to_ktime((u64)ext_p->sq_thread_wakeup_period * NSEC_PER_USEC);
++			if (!ctx->sq_thread_wakeup_period)
++				ctx->sq_thread_wakeup_period = ns_to_ktime(10 * NSEC_PER_MSEC);
++		}
++
+ 		io_sq_thread_park(sqd);
+ 		list_add(&ctx->sqd_list, &sqd->ctx_list);
+ 		io_sqd_update_thread_idle(sqd);
++		io_sqd_update_wakeup_period(sqd);
+ 		/* don't attach to a dying SQPOLL thread, would be racy */
+ 		ret = (attached && !sqd->thread) ? -ENXIO : 0;
+ 		io_sq_thread_unpark(sqd);
+@@ -426,6 +477,12 @@ __cold int io_sq_offload_create(struct io_ring_ctx *ctx,
+ 		wake_up_new_task(tsk);
+ 		if (ret)
+ 			goto err;
++
++		if (ctx->ext_flags & IORING_SETUP_SQ_THREAD_FORCE_IDLE) {
++			sqd->timer.function = sq_thread_hrtimer_fn;
++			hrtimer_start(&sqd->timer, READ_ONCE(sqd->sq_thread_wakeup_period),
++				HRTIMER_MODE_REL);
++		}
+ 	} else if (p->flags & IORING_SETUP_SQ_AFF) {
+ 		/* Can't have SQ_AFF without SQPOLL */
+ 		ret = -EINVAL;
+diff --git a/io_uring/sqpoll.h b/io_uring/sqpoll.h
+index 36245f1afa5e..f8bbbc336ae6 100644
+--- a/io_uring/sqpoll.h
++++ b/io_uring/sqpoll.h
+@@ -18,9 +18,12 @@ struct io_sq_data {
+ 
+ 	unsigned long		state;
+ 	struct completion	exited;
++	ktime_t			sq_thread_wakeup_period;
++	struct hrtimer		timer;
+ };
+ 
+-int io_sq_offload_create(struct io_ring_ctx *ctx, struct io_uring_params *p);
++int io_sq_offload_create(struct io_ring_ctx *ctx, struct io_uring_params *p,
++			 struct io_uring_params_ext *ext_p);
+ void io_sq_thread_finish(struct io_ring_ctx *ctx);
+ void io_sq_thread_stop(struct io_sq_data *sqd);
+ void io_sq_thread_park(struct io_sq_data *sqd);
+-- 
+2.33.0
+

@@ -9932,7 +9932,7 @@ fi
 - create & package symvers-kernelver.gz unconditionally to fix ISO installation
 faliures like in issue #I7MARC
 
-* Wed Jun 19 2024 Ren Zhijie <zhijie.ren@shingroup.cn> - 6.6.0-48.0.0.54
+* Wed Oct 30 2024 Ren Zhijie <zhijie.ren@shingroup.cn> - 6.6.0-48.0.0.54
 - add support for arch ppc64le
 
 * Wed Oct 30 2024 ZhangPeng <zhangpeng362@huawei.com> - 6.6.0-48.0.0.53

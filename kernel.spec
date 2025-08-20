@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       106
 %global maintenance_release .0.0
-%global pkg_release         .98
+%global pkg_release         .99
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -414,10 +414,6 @@ Applypatches series.conf %{_builddir}/kernel-%{version}/linux-%{KernelVer}
 find . \( -name "*.orig" -o -name "*~" \) -exec rm -f {} \; >/dev/null
 find . -name .gitignore -exec rm -f {} \; >/dev/null
 
-%if 0%{?with_signmodules}
-    cp %{SOURCE11} certs/.
-%endif
-
 %if 0%{?with_source}
 # Copy directory backup for kernel-source
 cp -a ../linux-%{KernelVer} ../linux-%{KernelVer}-source
@@ -437,6 +433,10 @@ perl -p -i -e "s/^OPENEULER_RELEASE.*/OPENEULER_RELEASE = \"%{release}\"/" Makef
 
 ## make linux
 make mrproper %{_smp_mflags}
+
+%if 0%{?with_signmodules}
+    cp %{SOURCE11} certs/.
+%endif
 
 %if %{with_64kb}
 sed -i arch/arm64/configs/openeuler_defconfig -e 's/^CONFIG_ARM64_4K_PAGES.*/CONFIG_ARM64_64K_PAGES=y/'
@@ -1130,6 +1130,9 @@ fi
 %endif
 
 %changelog
+* Tue Wed 20 2025 yuelg <yuelg@chinaunicom.cn> - 6.6.0-105.0.0.99
+- adjust copying x509.genkey to be after mrproper
+
 * Tue Aug 19 2025 Li Nan <linan122@huawei.com> - 6.6.0-106.0.0.98
 - !17565  Enhance soft hwpoison handling and injection
 - !17569  drm/vkms: Fix use after free and double free on init error

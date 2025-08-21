@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   33
 %global devel_release       0
 %global maintenance_release .0.0
-%global pkg_release         .1
+%global pkg_release         .2
 
 %global openeuler_lts       0
 %global openeuler_major     0
@@ -1076,6 +1076,9 @@ fi
 %endif
 
 %changelog
+* Thu 21 Aug 2025 Xie XiuQi <xiexiuqi@huawei.com> - 6.12.33-0.0.0.2
+- add README
+
 * Wed Jun 18 2025 laokz <zhangkai@iscas.ac.cn> - 6.12.33-0.0.0.1
 - upgrade to upstream v6.12.33
 - reset %with_debuginfo

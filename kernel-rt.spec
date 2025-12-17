@@ -40,9 +40,9 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 
 %global upstream_version    6.6
 %global upstream_sublevel   0
-%global devel_release       79
+%global devel_release       98
 %global maintenance_release .0.0
-%global pkg_release         .6
+%global pkg_release         .7
 %global rt_release          .rt30
 
 %define with_debuginfo 1
@@ -1057,6 +1057,9 @@ fi
 %endif
 
 %changelog
+* Thu Jun  19 2025 zhangyu <zhangyu4@kylinos.cn> - 6.6.0-98.0.0.7
+- update kernel-rt version to 6.6.0-98.0.0.7
+
 * Thu Feb  27 2025 zhangyu <zhangyu4@kylinos.cn> - 6.6.0-79.0.0.6
 - update kernel-rt version to 6.6.0-79.0.0.6
 

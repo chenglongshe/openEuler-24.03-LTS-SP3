@@ -1,0 +1,44 @@
+From aeb6d34df5fe611284b826a87e09bc2a801a60bf Mon Sep 17 00:00:00 2001
+From: Chen Yu <yu.c.chen@intel.com>
+Date: Mon, 3 Nov 2025 17:46:41 +0800
+Subject: [PATCH v3 1/5] sched/topology: Assign sd_share for all non NUMA sched
+ domains
+
+Currently, only the domain with SD_SHARE_PKG_RESOURCES flag
+would share 1 sd_share for every CPU in this domain. Remove this
+restriction and extend it for other sched domains under NUMA
+domain.
+
+This shared field will be used by a later patch which optimizes
+newidle balancing.
+
+Suggested-by: "Gautham R. Shenoy" <gautham.shenoy@amd.com>
+Suggested-by: Peter Zijlstra (Intel) <peterz@infradead.org>
+Signed-off-by: Chen Yu <yu.c.chen@intel.com>
+Signed-off-by: K Prateek Nayak <kprateek.nayak@amd.com>
+(pick from lore.kernel.org/all/20250313093746.6760-2-kprateek.nayak@amd.com)
+Signed-off-by: Zhang Qiao <zhangqiao22@huawei.com>
+---
+ kernel/sched/topology.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/kernel/sched/topology.c b/kernel/sched/topology.c
+index 482c61bf38..36866fef64 100644
+--- a/kernel/sched/topology.c
++++ b/kernel/sched/topology.c
+@@ -1640,10 +1640,10 @@ sd_init(struct sched_domain_topology_level *tl,
+ 	}
+ 
+ 	/*
+-	 * For all levels sharing cache; connect a sched_domain_shared
++	 * For all levels except for NUMA; connect a sched_domain_shared
+ 	 * instance.
+ 	 */
+-	if (sd->flags & SD_SHARE_PKG_RESOURCES) {
++	if (!(sd->flags & SD_NUMA)) {
+ 		sd->shared = *per_cpu_ptr(sdd->sds, sd_id);
+ 		atomic_inc(&sd->shared->ref);
+ 		atomic_set(&sd->shared->nr_busy_cpus, sd_weight);
+-- 
+2.18.0.huawei.25
+

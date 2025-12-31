@@ -1,0 +1,115 @@
+From 15cc1fab5f60c46f3af567d6bfbbfcb1f0673cb3 Mon Sep 17 00:00:00 2001
+From: Chen Yu <yu.c.chen@intel.com>
+Date: Wed, 29 Oct 2025 10:35:00 +0800
+Subject: [PATCH v3 4/5] sched/fair: Record per-LLC utilization to guide
+ cache-aware scheduling decisions
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+When a system becomes busy and a process’s preferred LLC is
+saturated with too many threads, tasks within that LLC migrate
+frequently. These in LLC migrations introduce latency and degrade
+performance. To avoid this, task aggregation should be suppressed when
+the preferred LLC is overloaded, which requires a metric to indicate
+LLC utilization.
+
+Record per LLC utilization/cpu capacity during periodic load
+balancing. These statistics will be used in later patches to decide
+whether tasks should be aggregated into their preferred LLC.
+
+Signed-off-by: Chen Yu <yu.c.chen@intel.com>
+Signed-off-by: Tim Chen <tim.c.chen@linux.intel.com>
+(cherry picked from
+lore.kernel.org/all/7684e7381c61a2a0d0580790340d4daa5349e48c.1760206683.git.tim.c.chen@linux.intel.com)
+Signed-off-by: Zhang Qiao <zhangqiao22@huawei.com>
+---
+ include/linux/sched/topology.h |  2 ++
+ kernel/sched/fair.c            | 51 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 53 insertions(+)
+
+diff --git a/include/linux/sched/topology.h b/include/linux/sched/topology.h
+index d294d8635f..92b2c10575 100644
+--- a/include/linux/sched/topology.h
++++ b/include/linux/sched/topology.h
+@@ -85,6 +85,8 @@ struct sched_domain_shared {
+ #ifdef CONFIG_SCHED_SOFT_DOMAIN
+ 	/* The number of allocated CPUs in the current domain; */
+ 	int		nr_used_cpu;
++	unsigned long	util_avg;
++	unsigned long	capacity ____cacheline_aligned_in_smp;
+ #endif
+ };
+ 
+diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
+index 0647c54b2d..8272e26a60 100644
+--- a/kernel/sched/fair.c
++++ b/kernel/sched/fair.c
+@@ -8998,6 +8998,55 @@ group_type group_classify(unsigned int imbalance_pct,
+ 	return group_has_spare;
+ }
+ 
++#ifdef CONFIG_SCHED_SOFT_DOMAIN
++/*
++ * Record the statistics for this scheduler group for later
++ * use. These values guide load balancing on aggregating tasks
++ * to a LLC.
++ */
++static void record_sg_llc_stats(struct lb_env *env,
++				struct sg_lb_stats *sgs,
++				struct sched_group *group)
++{
++	/*
++	 * Find the child domain on env->dst_cpu. This domain
++	 * is either the domain that spans this group(if the
++	 * group is a local group), or the sibling domain of
++	 * this group.
++	 */
++	struct sched_domain *sd = env->sd->child;
++	struct sched_domain_shared *sd_share;
++
++	if (!sched_feat(SOFT_DOMAIN) || env->idle == CPU_NEWLY_IDLE)
++		return;
++
++	/* only care about sched domains spanning a LLC */
++	if (sd != rcu_dereference(per_cpu(sd_llc, env->dst_cpu)))
++		return;
++
++	/*
++	 * At this point we know this group spans a LLC domain.
++	 * Record the statistic of this group in its corresponding
++	 * shared LLC domain.
++	 */
++	sd_share = rcu_dereference(per_cpu(sd_llc_shared,
++					   cpumask_first(sched_group_span(group))));
++	if (!sd_share)
++		return;
++
++	if (READ_ONCE(sd_share->util_avg) != sgs->group_util)
++		WRITE_ONCE(sd_share->util_avg, sgs->group_util);
++
++	if (unlikely(READ_ONCE(sd_share->capacity) != sgs->group_capacity))
++		WRITE_ONCE(sd_share->capacity, sgs->group_capacity);
++}
++#else
++static inline void record_sg_llc_stats(struct lb_env *env, struct sg_lb_stats *sgs,
++				       struct sched_group *group)
++{
++}
++#endif
++
+ /**
+  * update_sg_lb_stats - Update sched_group's statistics for load balancing.
+  * @env: The load balancing environment.
+@@ -9071,6 +9120,8 @@ static inline void update_sg_lb_stats(struct lb_env *env,
+ 
+ 	sgs->group_type = group_classify(env->sd->imbalance_pct, group, sgs);
+ 
++	record_sg_llc_stats(env, sgs, group);
++
+ 	/* Computing avg_load makes sense only when group is overloaded */
+ 	if (sgs->group_type == group_overloaded)
+ 		sgs->avg_load = (sgs->group_load * SCHED_CAPACITY_SCALE) /
+-- 
+2.18.0.huawei.25
+

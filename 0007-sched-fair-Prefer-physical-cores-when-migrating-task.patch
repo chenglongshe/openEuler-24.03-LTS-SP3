@@ -1,0 +1,218 @@
+From ebc4f8fa4841f245d81f83832532e2206af4f8fc Mon Sep 17 00:00:00 2001
+From: Cheng Yu <serein.chengyu@huawei.com>
+Date: Mon, 12 Aug 2024 20:40:25 +0800
+Subject: [PATCH] sched/fair: Prefer physical cores when migrating tasks
+
+hulk inclusion
+category: feature
+bugzilla: https://gitee.com/openeuler/kernel/issues/IAJEHU
+CVE: NA
+
+--------------------------------
+
+When cpu hyperthreading is enabled, one physical core can virtualize
+multiple logical cpus. Assume that physical core0 virtualizes two
+logical cpus, cpu0 and cpu1. Only when the load of cpu0 exceeds the set
+ratio to the capacity of cpu0, the task will be migrated to the cpu1,
+otherwise the task will not be migrated and the cpu0 will still be used.
+
+Signed-off-by: Cheng Yu <serein.chengyu@huawei.com>
+Signed-off-by: Liu Jian <liujian56@huawei.com>
+---
+ arch/arm64/Kconfig           |  1 +
+ config.aarch64               |  1 +
+ config.aarch64-64k           |  1 +
+ include/linux/sched/sysctl.h |  4 ++++
+ init/Kconfig                 | 18 ++++++++++++++++++
+ kernel/sched/fair.c          | 34 ++++++++++++++++++++++++++++++++++
+ kernel/sched/features.h      |  4 ++++
+ kernel/sysctl.c              | 12 ++++++++++++
+ 8 files changed, 75 insertions(+)
+
+diff --git a/arch/arm64/Kconfig b/arch/arm64/Kconfig
+index eef487d36..31eaa7775 100644
+--- a/arch/arm64/Kconfig
++++ b/arch/arm64/Kconfig
+@@ -90,6 +90,7 @@ config ARM64
+ 	select ARCH_SUPPORTS_ATOMIC_RMW
+ 	select ARCH_SUPPORTS_INT128 if CC_HAS_INT128
+ 	select ARCH_SUPPORTS_NUMA_BALANCING
++	select ARCH_SUPPORTS_SCHED_KEEP_ON_CORE
+ 	select ARCH_WANT_COMPAT_IPC_PARSE_VERSION if COMPAT
+ 	select ARCH_WANT_DEFAULT_BPF_JIT
+ 	select ARCH_WANT_DEFAULT_TOPDOWN_MMAP_LAYOUT
+diff --git a/config.aarch64 b/config.aarch64
+index 234d15966..fcff88edb 100644
+--- a/config.aarch64
++++ b/config.aarch64
+@@ -170,6 +170,7 @@ CONFIG_IPC_NS=y
+ CONFIG_USER_NS=y
+ CONFIG_PID_NS=y
+ CONFIG_NET_NS=y
++CONFIG_SCHED_KEEP_ON_CORE=y
+ CONFIG_CHECKPOINT_RESTORE=y
+ CONFIG_SCHED_AUTOGROUP=y
+ # CONFIG_SYSFS_DEPRECATED is not set
+diff --git a/config.aarch64-64k b/config.aarch64-64k
+index 5cce0103e..41daa7820 100644
+--- a/config.aarch64-64k
++++ b/config.aarch64-64k
+@@ -170,6 +170,7 @@ CONFIG_IPC_NS=y
+ CONFIG_USER_NS=y
+ CONFIG_PID_NS=y
+ CONFIG_NET_NS=y
++CONFIG_SCHED_KEEP_ON_CORE=y
+ CONFIG_CHECKPOINT_RESTORE=y
+ CONFIG_SCHED_AUTOGROUP=y
+ # CONFIG_SYSFS_DEPRECATED is not set
+diff --git a/include/linux/sched/sysctl.h b/include/linux/sched/sysctl.h
+index 304f43117..da02869a4 100644
+--- a/include/linux/sched/sysctl.h
++++ b/include/linux/sched/sysctl.h
+@@ -28,6 +28,10 @@ enum { sysctl_hung_task_timeout_secs = 0 };
+ 
+ extern unsigned int sysctl_sched_child_runs_first;
+ 
++#ifdef CONFIG_SCHED_KEEP_ON_CORE
++extern int sysctl_sched_util_ratio;
++#endif
++
+ enum sched_tunable_scaling {
+ 	SCHED_TUNABLESCALING_NONE,
+ 	SCHED_TUNABLESCALING_LOG,
+diff --git a/init/Kconfig b/init/Kconfig
+index 52167947f..896773c70 100644
+--- a/init/Kconfig
++++ b/init/Kconfig
+@@ -1282,6 +1282,24 @@ config NET_NS
+ 
+ endif # NAMESPACES
+ 
++# For architectures that want to enable the support for SCHED_KEEP_ON_CORE
++#
++config ARCH_SUPPORTS_SCHED_KEEP_ON_CORE
++	bool
++
++config SCHED_KEEP_ON_CORE
++	bool "Prefer physical cores when migrating tasks"
++	depends on ARCH_SUPPORTS_SCHED_KEEP_ON_CORE
++	depends on SCHED_SMT
++	default n
++	help
++	  When cpu hyperthreading is enabled, one physical core can virtualize
++	  multiple logical cpus. Assume that physical core0 virtualizes two
++	  logical cpus, cpu0 and cpu1. Only when the load of cpu0 exceeds the
++	  ratio to the capacity of cpu0, the task will be migrated to the cpu1,
++	  otherwise the task will not be migrated and the cpu0 will still be
++	  used.
++
+ config CHECKPOINT_RESTORE
+ 	bool "Checkpoint/restore support"
+ 	select PROC_CHILDREN
+diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
+index f4db97423..b9e3a63ad 100644
+--- a/kernel/sched/fair.c
++++ b/kernel/sched/fair.c
+@@ -6487,6 +6487,22 @@ static int select_idle_smt(struct task_struct *p, struct sched_domain *sd, int t
+ 	return si_cpu;
+ }
+ 
++#ifdef CONFIG_SCHED_KEEP_ON_CORE
++int sysctl_sched_util_ratio = 100;
++
++static bool core_has_spare(int cpu)
++{
++	int core_id = cpumask_first(cpu_smt_mask(cpu));
++	unsigned long util = cpu_util(core_id);
++	unsigned long capacity = capacity_of(core_id);
++
++	if (sysctl_sched_util_ratio == 100)
++		return true;
++
++	return util * 100 < capacity * sysctl_sched_util_ratio;
++}
++#endif
++
+ #else /* CONFIG_SCHED_SMT */
+ 
+ static inline void set_idle_cores(int cpu, int val)
+@@ -7365,6 +7381,15 @@ select_task_rq_fair(struct task_struct *p, int prev_cpu, int wake_flags)
+ 		/* Fast path */
+ 		new_cpu = select_idle_sibling(p, prev_cpu, new_cpu);
+ 	}
++
++#ifdef CONFIG_SCHED_KEEP_ON_CORE
++	if (sched_feat(KEEP_ON_CORE) &&
++	    static_branch_likely(&sched_smt_present)) {
++		if (core_has_spare(new_cpu))
++			new_cpu = cpumask_first(cpu_smt_mask((new_cpu)));
++	}
++#endif
++
+ 	rcu_read_unlock();
+ 
+ 	return new_cpu;
+@@ -8187,6 +8212,15 @@ int can_migrate_task(struct task_struct *p, struct lb_env *env)
+ 
+ 	lockdep_assert_rq_held(env->src_rq);
+ 
++#ifdef CONFIG_SCHED_KEEP_ON_CORE
++	if (sched_feat(KEEP_ON_CORE) &&
++	    static_branch_likely(&sched_smt_present)) {
++		if (core_has_spare(env->dst_cpu) &&
++		    cpumask_first(cpu_smt_mask((env->dst_cpu))) != env->dst_cpu)
++			return 0;
++	}
++#endif
++
+ 	/*
+ 	 * We do not migrate tasks that are:
+ 	 * 1) throttled_lb_pair, or
+diff --git a/kernel/sched/features.h b/kernel/sched/features.h
+index 8c1d34adc..9d0d29a12 100644
+--- a/kernel/sched/features.h
++++ b/kernel/sched/features.h
+@@ -58,6 +58,10 @@ SCHED_FEAT(TTWU_QUEUE, true)
+ SCHED_FEAT(SIS_PROP, false)
+ SCHED_FEAT(SIS_UTIL, true)
+ 
++#ifdef CONFIG_SCHED_KEEP_ON_CORE
++SCHED_FEAT(KEEP_ON_CORE, false)
++#endif
++
+ /*
+  * Issue a WARN when we do multiple update_rq_clock() calls
+  * in a single rq->lock section. Default disabled because the
+diff --git a/kernel/sysctl.c b/kernel/sysctl.c
+index 32e59f230..5299337f8 100644
+--- a/kernel/sysctl.c
++++ b/kernel/sysctl.c
+@@ -118,6 +118,7 @@ static int sixty = 60;
+ static unsigned long zero_ul;
+ static unsigned long one_ul = 1;
+ static unsigned long long_max = LONG_MAX;
++static int one_hundred = 100;
+ #ifdef CONFIG_PRINTK
+ static int ten_thousand = 10000;
+ #endif
+@@ -2746,6 +2747,17 @@ static struct ctl_table kern_table[] = {
+ 		.extra1		= SYSCTL_ZERO,
+ 		.extra2		= SYSCTL_ONE,
+ 	},
++#ifdef CONFIG_SCHED_KEEP_ON_CORE
++	{
++		.procname       = "sched_util_ratio",
++		.data           = &sysctl_sched_util_ratio,
++		.maxlen         = sizeof(sysctl_sched_util_ratio),
++		.mode           = 0644,
++		.proc_handler   = proc_dointvec_minmax,
++		.extra1         = SYSCTL_ZERO,
++		.extra2		= &one_hundred,
++	},
++#endif
+ 	{ }
+ };
+ 
+-- 
+2.20.1
+

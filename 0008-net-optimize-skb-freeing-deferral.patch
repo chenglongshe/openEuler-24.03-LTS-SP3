@@ -1,0 +1,393 @@
+From 813e0da513d180662f4d97d1a725c6f14ed8ac6c Mon Sep 17 00:00:00 2001
+From: yangchen <yangchen145@huawei.com>
+Date: Mon, 29 Dec 2025 16:22:49 +0800
+Subject: [PATCH] net: optimize skb freeing deferral
+
+---
+ Documentation/admin-guide/sysctl/net.rst |  8 ++++
+ include/linux/netdevice.h                |  6 +++
+ include/linux/skbuff.h                   |  5 +++
+ include/net/sock.h                       |  3 ++
+ include/net/tcp.h                        |  1 +
+ net/core/dev.c                           | 36 ++++++++++++++++
+ net/core/dev.h                           |  2 +-
+ net/core/skbuff.c                        | 53 +++++++++++++++++++++++-
+ net/core/sysctl_net_core.c               |  8 ++++
+ net/ipv4/tcp.c                           | 22 +++++++---
+ 10 files changed, 137 insertions(+), 7 deletions(-)
+
+diff --git a/Documentation/admin-guide/sysctl/net.rst b/Documentation/admin-guide/sysctl/net.rst
+index aad6db9c1..c3d995ac4 100644
+--- a/Documentation/admin-guide/sysctl/net.rst
++++ b/Documentation/admin-guide/sysctl/net.rst
+@@ -323,6 +323,14 @@ a leaked reference faster. A larger value may be useful to prevent false
+ warnings on slow/loaded systems.
+ Default value is 10, minimum 1, maximum 3600.
+ 
++skb_defer_max
++-------------
++
++Max size (in skbs) of the per-cpu list of skbs being freed
++by the cpu which allocated them. Used by TCP stack so far.
++
++Default: 64
++
+ optmem_max
+ ----------
+ 
+diff --git a/include/linux/netdevice.h b/include/linux/netdevice.h
+index e5f876cec..2be373eb0 100644
+--- a/include/linux/netdevice.h
++++ b/include/linux/netdevice.h
+@@ -3102,6 +3102,12 @@ struct softnet_data {
+ 	struct sk_buff_head	input_pkt_queue;
+ 	struct napi_struct	backlog;
+ 
++	/* Another possibly contended cache line */
++	spinlock_t		defer_lock ____cacheline_aligned_in_smp;
++	int			defer_count;
++	int			defer_ipi_scheduled;
++	struct sk_buff		*defer_list;
++	call_single_data_t	defer_csd;
+ };
+ 
+ static inline void input_queue_head_incr(struct softnet_data *sd)
+diff --git a/include/linux/skbuff.h b/include/linux/skbuff.h
+index d781ee4b8..2b5ba7b6d 100644
+--- a/include/linux/skbuff.h
++++ b/include/linux/skbuff.h
+@@ -36,6 +36,7 @@
+ #include <linux/splice.h>
+ #include <linux/in6.h>
+ #include <linux/if_packet.h>
++#include <linux/llist.h>
+ #include <net/flow.h>
+ #include <net/page_pool.h>
+ #if IS_ENABLED(CONFIG_NF_CONNTRACK)
+@@ -762,6 +763,7 @@ typedef unsigned char *sk_buff_data_t;
+  *	@slow_gro: state present at GRO time, slower prepare step required
+  *	@napi_id: id of the NAPI struct this skb came from
+  *	@sender_cpu: (aka @napi_id) source CPU in XPS
++ *	@alloc_cpu: CPU which did the skb allocation.
+  *	@secmark: security marking
+  *	@mark: Generic packet mark
+  *	@reserved_tailroom: (aka @mark) number of bytes of free space available
+@@ -806,6 +808,7 @@ struct sk_buff {
+ 		};
+ 		struct rb_node		rbnode; /* used in netem, ip4 defrag, and tcp stack */
+ 		struct list_head	list;
++		struct llist_node	ll_node;
+ 	};
+ 
+ 	union {
+@@ -969,6 +972,7 @@ struct sk_buff {
+ 		unsigned int	sender_cpu;
+ 	};
+ #endif
++	u16			alloc_cpu;
+ #ifdef CONFIG_NETWORK_SECMARK
+ 	__u32		secmark;
+ #endif
+@@ -1184,6 +1188,7 @@ struct sk_buff *__build_skb(void *data, unsigned int frag_size);
+ struct sk_buff *build_skb(void *data, unsigned int frag_size);
+ struct sk_buff *build_skb_around(struct sk_buff *skb,
+ 				 void *data, unsigned int frag_size);
++void skb_attempt_defer_free(struct sk_buff *skb);
+ 
+ struct sk_buff *napi_build_skb(void *data, unsigned int frag_size);
+ 
+diff --git a/include/net/sock.h b/include/net/sock.h
+index 161e3e53f..15718ade8 100644
+--- a/include/net/sock.h
++++ b/include/net/sock.h
+@@ -63,6 +63,7 @@
+ #include <linux/indirect_call_wrapper.h>
+ #include <linux/atomic.h>
+ #include <linux/refcount.h>
++#include <linux/llist.h>
+ #include <net/dst.h>
+ #include <net/checksum.h>
+ #include <net/tcp_states.h>
+@@ -409,6 +410,7 @@ struct sock {
+ 		struct sk_buff	*head;
+ 		struct sk_buff	*tail;
+ 	} sk_backlog;
++
+ #define sk_rmem_alloc sk_backlog.rmem_alloc
+ 
+ 	int			sk_forward_alloc;
+@@ -2761,6 +2763,7 @@ static inline void sk_eat_skb(struct sock *sk, struct sk_buff *skb)
+ {
+ 	__skb_unlink(skb, &sk->sk_receive_queue);
+ 	__kfree_skb(skb);
++	
+ }
+ 
+ static inline
+diff --git a/include/net/tcp.h b/include/net/tcp.h
+index 93577a5a6..faca916f7 100644
+--- a/include/net/tcp.h
++++ b/include/net/tcp.h
+@@ -1422,6 +1422,7 @@ static inline bool tcp_checksum_complete(struct sk_buff *skb)
+ }
+ 
+ bool tcp_add_backlog(struct sock *sk, struct sk_buff *skb);
++
+ int tcp_filter(struct sock *sk, struct sk_buff *skb);
+ void tcp_set_state(struct sock *sk, int state);
+ void tcp_done(struct sock *sk);
+diff --git a/net/core/dev.c b/net/core/dev.c
+index b62fcd0a6..bf0e09b42 100644
+--- a/net/core/dev.c
++++ b/net/core/dev.c
+@@ -4554,6 +4554,7 @@ int netdev_max_backlog __read_mostly = 1000;
+ EXPORT_SYMBOL(netdev_max_backlog);
+ 
+ int netdev_tstamp_prequeue __read_mostly = 1;
++unsigned int sysctl_skb_defer_max __read_mostly = 64;
+ int netdev_budget __read_mostly = 300;
+ /* Must be at least 2 jiffes to guarantee 1 jiffy timeout */
+ unsigned int __read_mostly netdev_budget_usecs = 2 * USEC_PER_SEC / HZ;
+@@ -4811,6 +4812,15 @@ static void rps_trigger_softirq(void *data)
+ 
+ #endif /* CONFIG_RPS */
+ 
++/* Called from hardirq (IPI) context */
++static void trigger_rx_softirq(void *data)
++{
++	struct softnet_data *sd = data;
++
++	__raise_softirq_irqoff(NET_RX_SOFTIRQ);
++	smp_store_release(&sd->defer_ipi_scheduled, 0);
++}
++
+ /*
+  * Check if this softnet_data structure is another cpu one
+  * If yes, queue it to our IPI list and return 1
+@@ -7393,6 +7403,28 @@ static int napi_threaded_poll(void *data)
+ 	return 0;
+ }
+ 
++static void skb_defer_free_flush(struct softnet_data *sd)
++{
++	struct sk_buff *skb, *next;
++	unsigned long flags;
++
++	/* Paired with WRITE_ONCE() in skb_attempt_defer_free() */
++	if (!READ_ONCE(sd->defer_list))
++		return;
++
++	spin_lock_irqsave(&sd->defer_lock, flags);
++	skb = sd->defer_list;
++	sd->defer_list = NULL;
++	sd->defer_count = 0;
++	spin_unlock_irqrestore(&sd->defer_lock, flags);
++
++	while (skb != NULL) {
++		next = skb->next;
++		napi_consume_skb(skb, 1);
++		skb = next;
++	}
++}
++
+ static __latent_entropy void net_rx_action(struct softirq_action *h)
+ {
+ 	struct softnet_data *sd = this_cpu_ptr(&softnet_data);
+@@ -7409,6 +7441,8 @@ static __latent_entropy void net_rx_action(struct softirq_action *h)
+ 	for (;;) {
+ 		struct napi_struct *n;
+ 
++		skb_defer_free_flush(sd);
++
+ 		if (list_empty(&list)) {
+ 			if (!sd_has_rps_ipi_waiting(sd) && list_empty(&repoll))
+ 				return;
+@@ -11977,6 +12011,8 @@ static int __init net_dev_init(void)
+ 		INIT_CSD(&sd->csd, rps_trigger_softirq, sd);
+ 		sd->cpu = i;
+ #endif
++		INIT_CSD(&sd->defer_csd, trigger_rx_softirq, sd);
++		spin_lock_init(&sd->defer_lock);
+ 
+ 		init_gro_hash(&sd->backlog);
+ 		sd->backlog.poll = process_backlog;
+diff --git a/net/core/dev.h b/net/core/dev.h
+index 5b33e8bfb..f8b59824e 100644
+--- a/net/core/dev.h
++++ b/net/core/dev.h
+@@ -39,7 +39,7 @@ void dev_addr_check(struct net_device *dev);
+ /* sysctls not referred to from outside net/core/ */
+ extern int		netdev_budget;
+ extern unsigned int	netdev_budget_usecs;
+-
++extern unsigned int	sysctl_skb_defer_max;
+ extern int		netdev_tstamp_prequeue;
+ extern int		netdev_unregister_timeout_secs;
+ extern int		weight_p;
+diff --git a/net/core/skbuff.c b/net/core/skbuff.c
+index ecd14f106..9bb877c93 100644
+--- a/net/core/skbuff.c
++++ b/net/core/skbuff.c
+@@ -80,6 +80,7 @@
+ #include <linux/indirect_call_wrapper.h>
+ 
+ #include "datagram.h"
++#include "dev.h"
+ #include "sock_destructor.h"
+ 
+ struct kmem_cache *skbuff_head_cache __ro_after_init;
+@@ -206,7 +207,7 @@ static void __build_skb_around(struct sk_buff *skb, void *data,
+ 	skb_set_end_offset(skb, size);
+ 	skb->mac_header = (typeof(skb->mac_header))~0U;
+ 	skb->transport_header = (typeof(skb->transport_header))~0U;
+-
++	skb->alloc_cpu = raw_smp_processor_id();
+ 	/* make sure we initialize shinfo sequentially */
+ 	shinfo = skb_shinfo(skb);
+ 	memset(shinfo, 0, offsetof(struct skb_shared_info, dataref));
+@@ -1055,6 +1056,7 @@ static void __copy_skb_header(struct sk_buff *new, const struct sk_buff *old)
+ #ifdef CONFIG_NET_RX_BUSY_POLL
+ 	CHECK_SKB_FIELD(napi_id);
+ #endif
++	CHECK_SKB_FIELD(alloc_cpu);
+ #ifdef CONFIG_XPS
+ 	CHECK_SKB_FIELD(sender_cpu);
+ #endif
+@@ -6589,3 +6591,52 @@ void __skb_ext_put(struct skb_ext *ext)
+ }
+ EXPORT_SYMBOL(__skb_ext_put);
+ #endif /* CONFIG_SKB_EXTENSIONS */
++
++/**
++ * skb_attempt_defer_free - queue skb for remote freeing
++ * @skb: buffer
++ *
++ * Put @skb in a per-cpu list, using the cpu which
++ * allocated the skb/pages to reduce false sharing
++ * and memory zone spinlock contention.
++ */
++void skb_attempt_defer_free(struct sk_buff *skb)
++{
++	int cpu = skb->alloc_cpu;
++	struct softnet_data *sd;
++	unsigned long flags;
++	unsigned int defer_max;
++	bool kick;
++
++	if (WARN_ON_ONCE(cpu >= nr_cpu_ids) ||
++	    !cpu_online(cpu) ||
++	    cpu == raw_smp_processor_id()) {
++nodefer:	__kfree_skb(skb);
++		return;
++	}
++
++	sd = &per_cpu(softnet_data, cpu);
++	defer_max = READ_ONCE(sysctl_skb_defer_max);
++	if (READ_ONCE(sd->defer_count) >= defer_max)
++		goto nodefer;
++
++	/* We do not send an IPI or any signal.
++	 * Remote cpu will eventually call skb_defer_free_flush()
++	 */
++	spin_lock_irqsave(&sd->defer_lock, flags);
++	skb->next = sd->defer_list;
++	/* Paired with READ_ONCE() in skb_defer_free_flush() */
++	WRITE_ONCE(sd->defer_list, skb);
++	sd->defer_count++;
++
++	/* Send an IPI every time queue reaches half capacity. */
++	kick = sd->defer_count == (defer_max >> 1);
++
++	spin_unlock_irqrestore(&sd->defer_lock, flags);
++
++	/* Make sure to trigger NET_RX_SOFTIRQ on the remote CPU
++	 * if we are unlucky enough (this seems very unlikely).
++	 */
++	if (unlikely(kick) && !cmpxchg(&sd->defer_ipi_scheduled, 0, 1))
++		smp_call_function_single_async(cpu, &sd->defer_csd);
++}
+diff --git a/net/core/sysctl_net_core.c b/net/core/sysctl_net_core.c
+index e5018b324..e5b008322 100644
+--- a/net/core/sysctl_net_core.c
++++ b/net/core/sysctl_net_core.c
+@@ -585,6 +585,14 @@ static struct ctl_table net_core_table[] = {
+ 		.extra1		= SYSCTL_ONE,
+ 		.extra2		= &int_3600,
+ 	},
++	{
++		.procname	= "skb_defer_max",
++		.data		= &sysctl_skb_defer_max,
++		.maxlen		= sizeof(unsigned int),
++		.mode		= 0644,
++		.proc_handler	= proc_dointvec_minmax,
++		.extra1		= SYSCTL_ZERO,
++	},
+ 	{ }
+ };
+ 
+diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
+index 48686eef0..12b87bb06 100644
+--- a/net/ipv4/tcp.c
++++ b/net/ipv4/tcp.c
+@@ -1694,6 +1694,18 @@ void tcp_cleanup_rbuf(struct sock *sk, int copied)
+ 	__tcp_cleanup_rbuf(sk, copied);
+ }
+ 
++static void tcp_eat_recv_skb(struct sock *sk, struct sk_buff *skb)
++{
++	__skb_unlink(skb, &sk->sk_receive_queue);
++	if (likely(skb->destructor == sock_rfree)) {
++		sock_rfree(skb);
++		skb->destructor = NULL;
++		skb->sk = NULL;
++		return skb_attempt_defer_free(skb);
++	}
++	__kfree_skb(skb);
++}
++
+ static struct sk_buff *tcp_recv_skb(struct sock *sk, u32 seq, u32 *off)
+ {
+ 	struct sk_buff *skb;
+@@ -1713,7 +1725,7 @@ static struct sk_buff *tcp_recv_skb(struct sock *sk, u32 seq, u32 *off)
+ 		 * splitted a fat GRO packet, while we released socket lock
+ 		 * in skb_splice_bits()
+ 		 */
+-		sk_eat_skb(sk, skb);
++		tcp_eat_recv_skb(sk, skb);
+ 	}
+ 	return NULL;
+ }
+@@ -1782,11 +1794,11 @@ static int __tcp_read_sock(struct sock *sk, read_descriptor_t *desc,
+ 				continue;
+ 		}
+ 		if (TCP_SKB_CB(skb)->tcp_flags & TCPHDR_FIN) {
+-			sk_eat_skb(sk, skb);
++			tcp_eat_recv_skb(sk, skb);
+ 			++seq;
+ 			break;
+ 		}
+-		sk_eat_skb(sk, skb);
++		tcp_eat_recv_skb(sk, skb);
+ 		if (!desc->count)
+ 			break;
+ 		WRITE_ONCE(*copied_seq, seq);
+@@ -2906,14 +2918,14 @@ static int tcp_recvmsg_locked(struct sock *sk, struct msghdr *msg, size_t len,
+ 		if (TCP_SKB_CB(skb)->tcp_flags & TCPHDR_FIN)
+ 			goto found_fin_ok;
+ 		if (!(flags & MSG_PEEK))
+-			sk_eat_skb(sk, skb);
++			tcp_eat_recv_skb(sk, skb);
+ 		continue;
+ 
+ found_fin_ok:
+ 		/* Process the FIN. */
+ 		WRITE_ONCE(*seq, *seq + 1);
+ 		if (!(flags & MSG_PEEK))
+-			sk_eat_skb(sk, skb);
++			tcp_eat_recv_skb(sk, skb);
+ 		break;
+ 	} while (len > 0);
+ 
+-- 
+2.20.1
+

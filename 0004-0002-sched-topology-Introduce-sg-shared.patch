@@ -1,0 +1,118 @@
+From da8fbbe021370c6fcebc24b0c40c3596ef957196 Mon Sep 17 00:00:00 2001
+From: K Prateek Nayak <kprateek.nayak@amd.com>
+Date: Mon, 3 Nov 2025 17:51:27 +0800
+Subject: [PATCH v3 2/5] sched/topology: Introduce sg->shared
+
+sched_group(s) of a particular sched_domain are created using the
+sched_domain struct of the child domain. Attach the sched_domain_shared
+struct from the corresponding child domain to the sched_group.
+
+This shared struct will be used to propagate the sched group stats up
+the sched domain hierarchy to optimize load balancing in subsequent
+commits.
+
+Signed-off-by: K Prateek Nayak <kprateek.nayak@amd.com>
+(pick from lore.kernel.org/all/20250313093746.6760-3-kprateek.nayak@amd.com)
+Signed-off-by: Zhang Qiao <zhangqiao22@huawei.com>
+---
+ kernel/sched/sched.h    |  3 +++
+ kernel/sched/topology.c | 27 +++++++++++++++++++++++++++
+ 2 files changed, 30 insertions(+)
+
+diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
+index 268760576a..b689132b24 100644
+--- a/kernel/sched/sched.h
++++ b/kernel/sched/sched.h
+@@ -1825,6 +1825,9 @@ struct sched_group {
+ 	int			asym_prefer_cpu;	/* CPU of highest priority in group */
+ 	int			flags;
+ 
++	/* sd->shared of the domain from which this group was created */
++	struct sched_domain_shared *shared;
++
+ 	/*
+ 	 * The CPUs this group covers.
+ 	 *
+diff --git a/kernel/sched/topology.c b/kernel/sched/topology.c
+index 36866fef64..5c0ba12b4b 100644
+--- a/kernel/sched/topology.c
++++ b/kernel/sched/topology.c
+@@ -581,6 +581,23 @@ static struct root_domain *alloc_rootdomain(void)
+ 	return rd;
+ }
+ 
++static void link_sg_shared(struct sched_group *sg, struct sched_domain_shared *sds)
++{
++	if (!sds)
++		return;
++
++	sg->shared = sds;
++	atomic_inc(&sds->ref);
++}
++
++static void free_sg_shared(struct sched_group *sg)
++{
++	if (sg->shared && atomic_dec_and_test(&sg->shared->ref))
++		kfree(sg->shared);
++
++	sg->shared = NULL;
++}
++
+ static void free_sched_groups(struct sched_group *sg, int free_sgc)
+ {
+ 	struct sched_group *tmp, *first;
+@@ -595,6 +612,8 @@ static void free_sched_groups(struct sched_group *sg, int free_sgc)
+ 		if (free_sgc && atomic_dec_and_test(&sg->sgc->ref))
+ 			kfree(sg->sgc);
+ 
++		free_sg_shared(sg);
++
+ 		if (atomic_dec_and_test(&sg->ref))
+ 			kfree(sg);
+ 		sg = tmp;
+@@ -716,6 +735,9 @@ cpu_attach_domain(struct sched_domain *sd, struct root_domain *rd, int cpu)
+ 			if (parent->parent) {
+ 				parent->parent->child = tmp;
+ 				parent->parent->groups->flags = tmp->flags;
++
++				free_sg_shared(parent->parent->groups);
++				link_sg_shared(parent->parent->groups, tmp->shared);
+ 			}
+ 
+ 			/*
+@@ -743,6 +765,7 @@ cpu_attach_domain(struct sched_domain *sd, struct root_domain *rd, int cpu)
+ 			 * the child is being destroyed.
+ 			 */
+ 			do {
++				free_sg_shared(sg);
+ 				sg->flags = 0;
+ 			} while (sg != sd->groups);
+ 
+@@ -945,10 +968,12 @@ build_group_from_child_sched_domain(struct sched_domain *sd, int cpu)
+ 	if (!sg)
+ 		return NULL;
+ 
++	sg->shared = NULL;
+ 	sg_span = sched_group_span(sg);
+ 	if (sd->child) {
+ 		cpumask_copy(sg_span, sched_domain_span(sd->child));
+ 		sg->flags = sd->child->flags;
++		link_sg_shared(sg, sd->child->shared);
+ 	} else {
+ 		cpumask_copy(sg_span, sched_domain_span(sd));
+ 	}
+@@ -1198,9 +1223,11 @@ static struct sched_group *get_group(int cpu, struct sd_data *sdd)
+ 	if (already_visited)
+ 		return sg;
+ 
++	sg->shared = NULL;
+ 	if (child) {
+ 		cpumask_copy(sched_group_span(sg), sched_domain_span(child));
+ 		cpumask_copy(group_balance_mask(sg), sched_group_span(sg));
++		link_sg_shared(sg, child->shared);
+ 		sg->flags = child->flags;
+ 	} else {
+ 		cpumask_set_cpu(cpu, sched_group_span(sg));
+-- 
+2.18.0.huawei.25
+

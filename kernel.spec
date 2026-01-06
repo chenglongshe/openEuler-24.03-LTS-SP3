@@ -24997,7 +24997,8 @@ fi
 - objtool: Fix code relocs vs weak symbols
 - x86/alternative: Add debug prints to apply_retpolines()
 - x86/alternative: Try inline spectre_v2=retpoline,amd
-- x86/alternative: Handle Jcc __x86_indirect_thunk_eg
+- x86/alternative: Handle Jcc __x86_indirect_thunk_
+eg
 - x86/insn-eval: Handle return values from the decoder
 - x86/pat: Fix x86_has_pat_wp()
 - serial: 8250: Fix PM usage_count for console handover

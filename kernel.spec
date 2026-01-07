@@ -12,7 +12,7 @@
 
 %global KernelVer %{version}-%{release}.%{_target_cpu}
 
-%global hulkrelease 2512.5.0
+%global hulkrelease 2601.2.0
 
 %define with_patch 1
 
@@ -32,7 +32,7 @@
 
 Name:	 kernel
 Version: 4.19.90
-Release: %{hulkrelease}.0357
+Release: %{hulkrelease}.0358
 Summary: Linux Kernel
 License: GPLv2
 URL:	 http://www.kernel.org/
@@ -849,6 +849,22 @@ fi
 %endif
 
 %changelog
+
+* Wed Jan 07 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2601.2.0.0358
+- !19887 merge patch-1767078288 into openEuler-1.0-LTS
+- !19906 merge patch-1767163222 into openEuler-1.0-LTS
+- !19907 merge patch-1767172215 into openEuler-1.0-LTS
+- !19929 merge patch-1767516390 into openEuler-1.0-LTS
+- !19910 merge patch-1767492010 into openEuler-1.0-LTS
+- usb: idmouse: fix an uninit-value in idmouse_open
+- !19905 merge patch-1767162893 into openEuler-1.0-LTS
+- !19891 merge patch-1767084968 into openEuler-1.0-LTS
+- mm: mem_reliable: prevent excessive direct reclaim loops
+- scsi: qla2xxx: Check valid rport returned by fc_bsg_to_rport()
+- udf: Avoid double brelse() in udf_rename()
+- NFSv4/pNFS: Clear NFS_INO_LAYOUTCOMMIT in pnfs_mark_layout_stateid_invalid
+- md/raid10: fix memleak for 'conf->bio_split'
+- crypto: lib/mpi - avoid null pointer deref in mpi_cmp_ui()
 
 * Wed Dec 31 2025 huwentao <huwentao19@h-partners.com> - 4.19.90-2512.5.0.0357
 - !19880 merge patch-1767065442 into openEuler-1.0-LTS

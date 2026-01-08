@@ -1,6 +1,6 @@
-From 105f2d831fef1cf8f5fa74f1a4ebb8b49c811037 Mon Sep 17 00:00:00 2001
+From 90ab4fe0cf9edb19dffc5443546eb524ac001264 Mon Sep 17 00:00:00 2001
 From: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
-Date: Fri, 26 Dec 2025 12:43:28 +0800
+Date: Thu, 8 Jan 2026 20:36:22 +0800
 Subject: [PATCH] riscv kernel
 
 Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
@@ -1294,7 +1294,6 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  drivers/pci/pci-acpi.c                        |   248 +-
  drivers/pci/pci-driver.c                      |     3 +-
  drivers/pci/pci.h                             |     4 +-
- drivers/pci/pcie/portdrv.c                    |     2 +-
  drivers/perf/Kconfig                          |    41 +
  drivers/perf/Makefile                         |     1 +
  drivers/perf/arm_smmuv3_pmu.c                 |     4 +-
@@ -1575,7 +1574,7 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  drivers/tee/optee/smc_abi.c                   |    37 +
  drivers/tty/hvc/Kconfig                       |     2 +-
  drivers/tty/hvc/hvc_riscv_sbi.c               |    37 +-
- drivers/tty/serial/8250/8250_core.c           |    74 +
+ drivers/tty/serial/8250/8250_core.c           |    65 +
  drivers/tty/serial/8250/8250_dma.c            |   134 +-
  drivers/tty/serial/8250/8250_dw.c             |   167 +-
  drivers/tty/serial/8250/8250_dwlib.c          |     3 +-
@@ -1763,7 +1762,7 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  .../selftests/riscv/sse/run_sse_test.sh       |    44 +
  .../selftests/riscv/vector/vstate_prctl.c     |    10 +-
  virt/kvm/eventfd.c                            |    12 +-
- 1758 files changed, 623134 insertions(+), 4205 deletions(-)
+ 1757 files changed, 623124 insertions(+), 4204 deletions(-)
  rename Documentation/{ => arch}/riscv/acpi.rst (100%)
  rename Documentation/{ => arch}/riscv/boot-image-header.rst (100%)
  rename Documentation/{ => arch}/riscv/boot.rst (100%)
@@ -30780,7 +30779,7 @@ index 000000000000..fe5517ca6acb
 +CONFIG_RESET_SPACEMIT=y
 +CONFIG_RESET_SPACEMIT_K3=y
 diff --git a/arch/riscv/configs/openeuler_defconfig b/arch/riscv/configs/openeuler_defconfig
-index 61f2b2f12589..7da37006caed 100644
+index 61f2b2f12589..0d6f37037571 100644
 --- a/arch/riscv/configs/openeuler_defconfig
 +++ b/arch/riscv/configs/openeuler_defconfig
 @@ -44,6 +44,8 @@ CONFIG_IRQ_DOMAIN_HIERARCHY=y
@@ -31309,7 +31308,7 @@ index 61f2b2f12589..7da37006caed 100644
  CONFIG_PCIE_PME=y
  CONFIG_PCIE_DPC=y
  # CONFIG_PCIE_PTM is not set
-+# CONFIG_PCIE_EDR is not set
++CONFIG_PCIE_EDR=y
  CONFIG_PCI_MSI=y
  CONFIG_PCI_QUIRKS=y
  # CONFIG_PCI_DEBUG is not set
@@ -500758,19 +500757,6 @@ index c8764000553b..f41944c32ea9 100644
  #else
  static inline int acpi_get_rc_resources(struct device *dev, const char *hid,
  					u16 segment, struct resource *res)
-diff --git a/drivers/pci/pcie/portdrv.c b/drivers/pci/pcie/portdrv.c
-index d6e5fef54c3b..5c3032fe475b 100644
---- a/drivers/pci/pcie/portdrv.c
-+++ b/drivers/pci/pcie/portdrv.c
-@@ -600,7 +600,7 @@ void pcie_port_service_unregister(struct pcie_port_service_driver *drv)
- }
- 
- /* If this switch is set, PCIe port native services should not be enabled. */
--bool pcie_ports_disabled;
-+bool pcie_ports_disabled = true;
- 
- /*
-  * If the user specified "pcie_ports=native", use the PCIe services regardless
 diff --git a/drivers/perf/Kconfig b/drivers/perf/Kconfig
 index f608c2e66235..5cea1e4ce77d 100644
 --- a/drivers/perf/Kconfig
@@ -625775,10 +625761,10 @@ index 31f53fa77e4a..2f3571f17ecd 100644
 -console_initcall(hvc_sbi_console_init);
 +device_initcall(hvc_sbi_init);
 diff --git a/drivers/tty/serial/8250/8250_core.c b/drivers/tty/serial/8250/8250_core.c
-index c536028e92dc..59b350f0a28c 100644
+index c536028e92dc..9b0a67e787b8 100644
 --- a/drivers/tty/serial/8250/8250_core.c
 +++ b/drivers/tty/serial/8250/8250_core.c
-@@ -825,6 +825,65 @@ void serial8250_resume_port(int line)
+@@ -825,6 +825,56 @@ void serial8250_resume_port(int line)
  }
  EXPORT_SYMBOL(serial8250_resume_port);
  
@@ -625790,13 +625776,11 @@ index c536028e92dc..59b350f0a28c 100644
 +	struct device *dev = &pdev->dev;
 +	struct uart_8250_port uart = { 0 };
 +	struct resource *regs;
-+	unsigned char iotype;
 +	int ret, line;
 +
 +	regs = platform_get_resource(pdev, IORESOURCE_IO, 0);
 +	if (regs) {
 +		uart.port.iobase = regs->start;
-+		iotype = UPIO_PORT;
 +	} else {
 +		regs = platform_get_resource(pdev, IORESOURCE_MEM, 0);
 +		if (!regs) {
@@ -625807,7 +625791,6 @@ index c536028e92dc..59b350f0a28c 100644
 +		uart.port.mapbase = regs->start;
 +		uart.port.mapsize = resource_size(regs);
 +		uart.port.flags = UPF_IOREMAP;
-+		iotype = UPIO_MEM;
 +	}
 +
 +	/* Default clock frequency*/
@@ -625828,12 +625811,6 @@ index c536028e92dc..59b350f0a28c 100644
 +			return -ENOMEM;
 +	}
 +
-+	/*
-+	 * The previous call may not set iotype correctly when reg-io-width
-+	 * property is absent and it doesn't support IO port resource.
-+	 */
-+	uart.port.iotype = iotype;
-+
 +	line = serial8250_register_8250_port(&uart);
 +	if (line < 0)
 +		return -ENODEV;
@@ -625844,7 +625821,7 @@ index c536028e92dc..59b350f0a28c 100644
  /*
   * Register a set of serial devices attached to a platform device.  The
   * list is terminated with a zero flags entry, which means we expect
-@@ -835,7 +894,15 @@ static int serial8250_probe(struct platform_device *dev)
+@@ -835,7 +885,15 @@ static int serial8250_probe(struct platform_device *dev)
  	struct plat_serial8250_port *p = dev_get_platdata(&dev->dev);
  	struct uart_8250_port uart;
  	int ret, i, irqflag = 0;
@@ -625860,7 +625837,7 @@ index c536028e92dc..59b350f0a28c 100644
  	memset(&uart, 0, sizeof(uart));
  
  	if (share_irqs)
-@@ -924,6 +991,12 @@ static int serial8250_resume(struct platform_device *dev)
+@@ -924,6 +982,12 @@ static int serial8250_resume(struct platform_device *dev)
  	return 0;
  }
  
@@ -625873,7 +625850,7 @@ index c536028e92dc..59b350f0a28c 100644
  static struct platform_driver serial8250_isa_driver = {
  	.probe		= serial8250_probe,
  	.remove		= serial8250_remove,
-@@ -931,6 +1004,7 @@ static struct platform_driver serial8250_isa_driver = {
+@@ -931,6 +995,7 @@ static struct platform_driver serial8250_isa_driver = {
  	.resume		= serial8250_resume,
  	.driver		= {
  		.name	= "serial8250",

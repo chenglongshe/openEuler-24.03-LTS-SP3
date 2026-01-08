@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       132
 %global maintenance_release .0.0
-%global pkg_release         .111
+%global pkg_release         .112
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1138,6 +1138,11 @@ fi
 %endif
 
 %changelog
+* Thu Jan 8 2026 Mingzheng Xing <xingmingzheng@iscas.ac.cn> - 6.0.0-132.0.0.112
+- Backport: serial: 8250_core: Remove unneeded ->iotype assignment
+- riscv: openeuler_defconfig: Enable PCIE_EDR
+- Bugfix: Revert "mango pci hack:broadcast when no MSI source known"
+
 * Mon Dec 29 2025 Li Nan <linan122@huawei.com> - 6.6.0-132.0.0.111
 - !19763 ub: udma: bugfix related to spin lock.
 - ub: udma: bugfix related to spin lock.

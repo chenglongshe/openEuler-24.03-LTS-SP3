@@ -1,6 +1,6 @@
-From c8906623af11b8d72a305341b6bad344bf0b6356 Mon Sep 17 00:00:00 2001
+From 105f2d831fef1cf8f5fa74f1a4ebb8b49c811037 Mon Sep 17 00:00:00 2001
 From: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
-Date: Fri, 12 Dec 2025 16:55:21 +0800
+Date: Fri, 26 Dec 2025 12:43:28 +0800
 Subject: [PATCH] riscv kernel
 
 Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
@@ -218,7 +218,7 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  arch/riscv/kernel/ptrace.c                    |     7 +-
  arch/riscv/kernel/sbi-ipi.c                   |    46 +-
  arch/riscv/kernel/sbi.c                       |    66 +
- arch/riscv/kernel/setup.c                     |    45 +-
+ arch/riscv/kernel/setup.c                     |    52 +-
  arch/riscv/kernel/signal.c                    |    20 +-
  arch/riscv/kernel/smp.c                       |    17 +
  arch/riscv/kernel/smpboot.c                   |     4 +-
@@ -1067,11 +1067,11 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  drivers/iommu/riscv/Kconfig                   |    20 +
  drivers/iommu/riscv/Makefile                  |     3 +
  drivers/iommu/riscv/iommu-bits.h              |   795 +
- drivers/iommu/riscv/iommu-ir.c                |   697 +
+ drivers/iommu/riscv/iommu-ir.c                |   693 +
  drivers/iommu/riscv/iommu-pci.c               |   128 +
  drivers/iommu/riscv/iommu-platform.c          |   179 +
- drivers/iommu/riscv/iommu.c                   |  1697 ++
- drivers/iommu/riscv/iommu.h                   |   165 +
+ drivers/iommu/riscv/iommu.c                   |  1717 ++
+ drivers/iommu/riscv/iommu.h                   |   166 +
  drivers/iommu/rockchip-iommu.c                |     2 +-
  drivers/iommu/sprd-iommu.c                    |     3 +-
  drivers/iommu/sun50i-iommu.c                  |     2 +-
@@ -1090,7 +1090,7 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  drivers/irqchip/irq-riscv-intc.c              |   152 +-
  drivers/irqchip/irq-sg2044-msi.c              |   403 +
  drivers/irqchip/irq-sifive-plic.c             |   452 +-
- drivers/irqchip/irq-thead-c900-aclint-sswi.c  |   351 +
+ drivers/irqchip/irq-thead-c900-aclint-sswi.c  |   176 +
  drivers/mailbox/Kconfig                       |     8 +
  drivers/mailbox/Makefile                      |     2 +
  drivers/mailbox/bcm-flexrm-mailbox.c          |     8 +-
@@ -1763,7 +1763,7 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  .../selftests/riscv/sse/run_sse_test.sh       |    44 +
  .../selftests/riscv/vector/vstate_prctl.c     |    10 +-
  virt/kvm/eventfd.c                            |    12 +-
- 1758 files changed, 623287 insertions(+), 4203 deletions(-)
+ 1758 files changed, 623134 insertions(+), 4205 deletions(-)
  rename Documentation/{ => arch}/riscv/acpi.rst (100%)
  rename Documentation/{ => arch}/riscv/boot-image-header.rst (100%)
  rename Documentation/{ => arch}/riscv/boot.rst (100%)
@@ -43085,7 +43085,7 @@ index 5a62ed1da453..e66e0999a800 100644
  		__sbi_set_timer = __sbi_set_timer_v01;
  		__sbi_send_ipi	= __sbi_send_ipi_v01;
 diff --git a/arch/riscv/kernel/setup.c b/arch/riscv/kernel/setup.c
-index eb312af5eb09..b035b651fdf2 100644
+index eb312af5eb09..dafa294570ed 100644
 --- a/arch/riscv/kernel/setup.c
 +++ b/arch/riscv/kernel/setup.c
 @@ -26,6 +26,7 @@
@@ -43139,7 +43139,24 @@ index eb312af5eb09..b035b651fdf2 100644
  extern void __init init_rt_signal_env(void);
  
  void __init setup_arch(char **cmdline_p)
-@@ -333,17 +370,23 @@ void __init setup_arch(char **cmdline_p)
+@@ -316,11 +353,14 @@ void __init setup_arch(char **cmdline_p)
+ 	/* Parse the ACPI tables for possible boot-time configuration */
+ 	acpi_boot_table_init();
+ 
++	if (acpi_disabled) {
+ #if IS_ENABLED(CONFIG_BUILTIN_DTB)
+-	unflatten_and_copy_device_tree();
++		unflatten_and_copy_device_tree();
+ #else
+-	unflatten_device_tree();
++		unflatten_device_tree();
+ #endif
++	}
++
+ 	misc_mem_init();
+ 
+ 	init_resources();
+@@ -333,17 +373,23 @@ void __init setup_arch(char **cmdline_p)
  	setup_smp();
  #endif
  
@@ -393485,10 +393502,10 @@ index 000000000000..d3d98dbed709
 +#endif /* _RISCV_IOMMU_BITS_H_ */
 diff --git a/drivers/iommu/riscv/iommu-ir.c b/drivers/iommu/riscv/iommu-ir.c
 new file mode 100644
-index 000000000000..cb3411f7dca7
+index 000000000000..30ac48896cad
 --- /dev/null
 +++ b/drivers/iommu/riscv/iommu-ir.c
-@@ -0,0 +1,697 @@
+@@ -0,0 +1,693 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * IOMMU Interrupt Remapping
@@ -393622,7 +393639,7 @@ index 000000000000..cb3411f7dca7
 +	struct riscv_iommu_command cmd;
 +
 +	riscv_iommu_cmd_inval_gvma(&cmd);
-+	riscv_iommu_cmd_inval_set_gscid(&cmd, 0);
++	riscv_iommu_cmd_inval_set_gscid(&cmd, domain->gscid);
 +
 +	if (pte) {
 +		u64 addr = pfn_to_phys(FIELD_GET(RISCV_IOMMU_MSIPTE_PPN, pte->pte));
@@ -394131,9 +394148,6 @@ index 000000000000..cb3411f7dca7
 +	struct riscv_iommu_info *info = dev_iommu_priv_get(dev);
 +	int ret;
 +
-+	if (!info->irqdomain)
-+		return 0;
-+
 +	/*
 +	 * Do the domain's one-time setup of the msi configuration the
 +	 * first time the domain is attached and the msis are enabled.
@@ -394142,7 +394156,6 @@ index 000000000000..cb3411f7dca7
 +		ret = riscv_ir_set_imsic_global_config(iommu, domain);
 +		if (ret)
 +			return ret;
-+
 +		/*
 +		 * The RISC-V IOMMU MSI table is checked after the stage1 DMA
 +		 * page tables. If we don't create identity mappings in the
@@ -394507,10 +394520,10 @@ index 000000000000..a40ff06af0e1
 +builtin_platform_driver(riscv_iommu_platform_driver);
 diff --git a/drivers/iommu/riscv/iommu.c b/drivers/iommu/riscv/iommu.c
 new file mode 100644
-index 000000000000..8f0553b0b553
+index 000000000000..d92a2f9550d8
 --- /dev/null
 +++ b/drivers/iommu/riscv/iommu.c
-@@ -0,0 +1,1697 @@
+@@ -0,0 +1,1717 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/*
 + * IOMMU API for RISC-V IOMMU implementations.
@@ -394549,6 +394562,10 @@ index 000000000000..8f0553b0b553
 +/* IOMMU PSCID allocation namespace. */
 +static DEFINE_IDA(riscv_iommu_pscids);
 +#define RISCV_IOMMU_MAX_PSCID		(BIT(20) - 1)
++
++/* IOMMU GSCID allocation namespace. */
++static DEFINE_IDA(riscv_iommu_gscids);
++#define RISCV_IOMMU_MAX_GSCID		(BIT(16) - 1)
 +
 +/* Device resource-managed allocations */
 +struct riscv_iommu_devres {
@@ -395435,8 +395452,14 @@ index 000000000000..8f0553b0b553
 +		if (iommu == prev)
 +			continue;
 +
-+		riscv_iommu_cmd_inval_vma(&cmd);
-+		riscv_iommu_cmd_inval_set_pscid(&cmd, domain->pscid);
++		if (domain->gscid) {
++			riscv_iommu_cmd_inval_gvma(&cmd);
++			riscv_iommu_cmd_inval_set_gscid(&cmd, domain->gscid);
++		} else {
++			riscv_iommu_cmd_inval_vma(&cmd);
++			riscv_iommu_cmd_inval_set_pscid(&cmd, domain->pscid);
++		}
++
 +		if (len && len < RISCV_IOMMU_IOTLB_INVAL_LIMIT) {
 +			for (iova = start; iova < end; iova += PAGE_SIZE) {
 +				riscv_iommu_cmd_inval_set_addr(&cmd, iova);
@@ -395769,7 +395792,8 @@ index 000000000000..8f0553b0b553
 +
 +	if ((int)domain->pscid > 0)
 +		ida_free(&riscv_iommu_pscids, domain->pscid);
-+
++	if (domain->gscid > 0)
++		ida_free(&riscv_iommu_gscids, domain->gscid);
 +	riscv_iommu_pte_free(domain, _io_pte_entry(pfn, _PAGE_TABLE), NULL);
 +	kfree(domain);
 +}
@@ -395796,6 +395820,7 @@ index 000000000000..8f0553b0b553
 +	struct riscv_iommu_device *iommu = dev_to_iommu(dev);
 +	struct riscv_iommu_info *info = dev_iommu_priv_get(dev);
 +	struct riscv_iommu_dc dc = {0};
++	struct irq_domain *irqdomain = NULL;
 +	int ret;
 +
 +	if (!riscv_iommu_pt_supported(iommu, domain->pgd_mode))
@@ -395805,21 +395830,40 @@ index 000000000000..8f0553b0b553
 +	if (ret)
 +		return ret;
 +
-+	dc.fsc = FIELD_PREP(RISCV_IOMMU_PC_FSC_MODE, domain->pgd_mode) |
-+		 FIELD_PREP(RISCV_IOMMU_PC_FSC_PPN, virt_to_pfn(domain->pgd_root));
++	if (iommu_domain->type == IOMMU_DOMAIN_UNMANAGED) {
++		domain->gscid = ida_alloc_range(&riscv_iommu_gscids, 1,
++						RISCV_IOMMU_MAX_GSCID, GFP_KERNEL);
++		if (domain->gscid < 0)
++			return -ENOMEM;
++		irqdomain = riscv_iommu_ir_irq_domain_create(iommu, dev, info);
++		if (!irqdomain) {
++			ida_free(&riscv_iommu_gscids, domain->gscid);
++			return -ENOMEM;
++		}
++		info->irqdomain = irqdomain;
++	}
++
++	if (domain->gscid) {
++		dc.iohgatp = FIELD_PREP(RISCV_IOMMU_DC_IOHGATP_MODE, domain->pgd_mode) |
++			FIELD_PREP(RISCV_IOMMU_DC_IOHGATP_GSCID, domain->gscid) |
++			FIELD_PREP(RISCV_IOMMU_DC_IOHGATP_PPN, virt_to_pfn(domain->pgd_root));
++	} else {
++		dc.fsc = FIELD_PREP(RISCV_IOMMU_PC_FSC_MODE, domain->pgd_mode) |
++				FIELD_PREP(RISCV_IOMMU_PC_FSC_PPN, virt_to_pfn(domain->pgd_root));
++	}
++
 +	dc.ta = FIELD_PREP(RISCV_IOMMU_PC_TA_PSCID, domain->pscid) |
 +			   RISCV_IOMMU_PC_TA_V;
 +
-+	if (domain->msi_root) {
-+		dc.msiptp = virt_to_pfn(domain->msi_root) |
-+			    FIELD_PREP(RISCV_IOMMU_DC_MSIPTP_MODE,
-+				       RISCV_IOMMU_DC_MSIPTP_MODE_FLAT);
-+		dc.msi_addr_mask = domain->msi_addr_mask;
-+		dc.msi_addr_pattern = domain->msi_addr_pattern;
-+	}
 +
-+	if (riscv_iommu_bond_link(domain, dev))
++
++	if (riscv_iommu_bond_link(domain, dev)) {
++		if (irqdomain) {
++			riscv_iommu_ir_irq_domain_remove(info);
++			ida_free(&riscv_iommu_gscids, domain->gscid);
++		}
 +		return -ENOMEM;
++	}
 +
 +	riscv_iommu_iodir_update(iommu, dev, &dc);
 +	riscv_iommu_bond_unlink(info->domain, dev);
@@ -396012,16 +396056,6 @@ index 000000000000..8f0553b0b553
 +	if (!info)
 +		return ERR_PTR(-ENOMEM);
 +
-+	imsic_global = imsic_get_global_config();
-+	if (imsic_global && imsic_global->nr_ids) {
-+		irqdomain = riscv_iommu_ir_irq_domain_create(iommu, dev, info);
-+		if (!irqdomain) {
-+			kfree(info);
-+			return ERR_PTR(-ENOMEM);
-+		}
-+	}
-+
-+	info->irqdomain = irqdomain;
 +
 +	/*
 +	 * Allocate and pre-configure device context entries in
@@ -396033,7 +396067,6 @@ index 000000000000..8f0553b0b553
 +	for (i = 0; i < fwspec->num_ids; i++) {
 +		dc = riscv_iommu_get_dc(iommu, fwspec->ids[i]);
 +		if (!dc) {
-+			riscv_iommu_ir_irq_domain_remove(info);
 +			kfree(info);
 +			return ERR_PTR(-ENODEV);
 +		}
@@ -396056,8 +396089,8 @@ index 000000000000..8f0553b0b553
 +static void riscv_iommu_release_device(struct device *dev)
 +{
 +	struct riscv_iommu_info *info = dev_iommu_priv_get(dev);
-+
-+	riscv_iommu_ir_irq_domain_remove(info);
++	if (info->irqdomain)
++		riscv_iommu_ir_irq_domain_remove(info);
 +	kfree_rcu_mightsleep(info);
 +}
 +
@@ -396210,10 +396243,10 @@ index 000000000000..8f0553b0b553
 +}
 diff --git a/drivers/iommu/riscv/iommu.h b/drivers/iommu/riscv/iommu.h
 new file mode 100644
-index 000000000000..cd22e9f56031
+index 000000000000..9664143d21a6
 --- /dev/null
 +++ b/drivers/iommu/riscv/iommu.h
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,166 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +/*
 + * Copyright © 2022-2024 Rivos Inc.
@@ -396245,6 +396278,7 @@ index 000000000000..cd22e9f56031
 +	struct list_head bonds;
 +	spinlock_t lock;			/* protect bonds list updates. */
 +	int pscid;
++	int gscid;
 +	int amo_enabled;
 +	int numa_node;
 +	unsigned int pgd_mode;
@@ -400478,10 +400512,10 @@ index 572899669154..e343663006b5 100644
 +IRQCHIP_DECLARE(ultrarisc_dp1000_plic, "ultrarisc,dp1000-plic", plic_early_probe);
 diff --git a/drivers/irqchip/irq-thead-c900-aclint-sswi.c b/drivers/irqchip/irq-thead-c900-aclint-sswi.c
 new file mode 100644
-index 000000000000..1f24faf9f652
+index 000000000000..39716cba2479
 --- /dev/null
 +++ b/drivers/irqchip/irq-thead-c900-aclint-sswi.c
-@@ -0,0 +1,351 @@
+@@ -0,0 +1,176 @@
 +// SPDX-License-Identifier: GPL-2.0
 +/*
 + * Copyright (C) 2024 Inochi Amaoto <inochiama@gmail.com>
@@ -400499,7 +400533,6 @@ index 000000000000..1f24faf9f652
 +#include <linux/of_address.h>
 +#include <linux/of_irq.h>
 +#include <linux/pci.h>
-+#include <linux/slab.h>
 +#include <linux/spinlock.h>
 +#include <linux/smp.h>
 +#include <linux/string_choices.h>
@@ -400659,180 +400692,6 @@ index 000000000000..1f24faf9f652
 +	return thead_aclint_sswi_probe(&node->fwnode);
 +}
 +IRQCHIP_DECLARE(thead_aclint_sswi, "thead,c900-aclint-sswi", thead_aclint_sswi_early_probe);
-+
-+#ifdef CONFIG_ACPI
-+
-+static struct fwnode_handle *sswi_acpi_fwnode;
-+
-+static int __init sswi_get_parent_hartid(struct fwnode_handle *fwnode,
-+					  u32 index, unsigned long *hartid)
-+{
-+	struct of_phandle_args parent;
-+	int rc;
-+
-+	if (!is_of_node(fwnode)) {
-+		if (hartid)
-+			*hartid = acpi_rintc_index_to_hartid(index);
-+
-+		if (!hartid || (*hartid == INVALID_HARTID))
-+			return -EINVAL;
-+
-+		return 0;
-+	}
-+
-+	rc = of_irq_parse_one(to_of_node(fwnode), index, &parent);
-+	if (rc)
-+		return rc;
-+
-+	if (parent.args[0] != RV_IRQ_SOFT)
-+		return -ENOTSUPP;
-+
-+	return riscv_of_parent_hartid(parent.np, hartid);
-+}
-+
-+static int __init sswi_get_mmio_resource(struct fwnode_handle *fwnode,
-+					  u32 index, struct resource *res)
-+{
-+	if (!is_of_node(fwnode))
-+		return acpi_rintc_get_imsic_mmio_info(index, res);
-+
-+	return of_address_to_resource(to_of_node(fwnode), index, res);
-+}
-+
-+static int __init sswi_early_probe(struct fwnode_handle *fwnode)
-+{
-+	struct irq_domain *domain;
-+	int virq;
-+
-+	/* Find parent domain and register chained handler */
-+	domain = irq_find_matching_fwnode(riscv_get_intc_hwnode(), DOMAIN_BUS_ANY);
-+	if (!domain) {
-+		pr_err("%pfwP: Failed to find INTC domain\n", fwnode);
-+		return -ENOENT;
-+	}
-+
-+	sswi_ipi_virq = irq_create_mapping(domain, RV_IRQ_SOFT);
-+	if (!sswi_ipi_virq) {
-+		pr_err("%pfwP: Failed to create ACLINT SSWI IRQ mapping\n", fwnode);
-+		return -ENOENT;
-+	}
-+
-+	/* Create IPI multiplexing */
-+	virq = ipi_mux_create(BITS_PER_BYTE, thead_aclint_sswi_ipi_send);
-+	if (virq <= 0)
-+		return virq < 0 ? virq : -ENOMEM;
-+
-+	/* Set vIRQ range */
-+	riscv_ipi_set_virq_range(virq, BITS_PER_BYTE, true);
-+
-+	/* Announce that SSWI is providing IPIs */
-+	pr_info("%pfwP: providing IPIs\n", fwnode);
-+
-+	/* Setup chained handler to the parent domain interrupt */
-+	irq_set_chained_handler(sswi_ipi_virq, thead_aclint_sswi_ipi_handle);
-+
-+	cpuhp_setup_state(CPUHP_AP_IRQ_THEAD_ACLINT_SSWI_STARTING,
-+			  "irqchip/thead-aclint-sswi:starting",
-+			  thead_aclint_sswi_starting_cpu,
-+			  thead_aclint_sswi_dying_cpu);
-+
-+	return 0;
-+}
-+
-+static int __init thead_aclint_sswi_early_acpi_init(union acpi_subtable_headers *header,
-+					const unsigned long end)
-+{
-+	unsigned long hartid;
-+	struct resource *res;
-+	int rc, cpu;
-+	u32 i, nr_parent_irqs;
-+	void __iomem *reg;
-+
-+	nr_parent_irqs = 0;
-+
-+	/* If it is T-HEAD CPU, check whether SSWI is enabled */
-+	if (riscv_cached_mvendorid(0) == THEAD_VENDOR_ID &&
-+	    !(csr_read(THEAD_C9XX_CSR_SXSTATUS) & THEAD_C9XX_SXSTATUS_CLINTEE))
-+		return -ENOTSUPP;
-+
-+	sswi_acpi_fwnode = irq_domain_alloc_named_fwnode("ACLINT-SSWI");
-+	if (!sswi_acpi_fwnode) {
-+		pr_err("unable to allocate SSWI FW node\n");
-+		return -ENOMEM;
-+	}
-+
-+	/* Find number of parent interrupts */
-+	while (!sswi_get_parent_hartid(sswi_acpi_fwnode, nr_parent_irqs, &hartid))
-+		(nr_parent_irqs)++;
-+	if (!nr_parent_irqs) {
-+		pr_err("%pfwP: no parent irqs available\n", sswi_acpi_fwnode);
-+		return -EINVAL;
-+	}
-+
-+	/* Allocate MMIO resource array */
-+	res = kmalloc(sizeof(struct resource), GFP_KERNEL);
-+	if (!res) {
-+		pr_err("unable to allocate MMIO resource\n");
-+		return -ENOMEM;
-+	}
-+
-+	/* Find MMIO register base address */
-+	rc = sswi_get_mmio_resource(sswi_acpi_fwnode, 0, res);
-+	if (rc) {
-+		pr_warn("%pfwP: hart ID for parent irq0 not found\n", sswi_acpi_fwnode);
-+		return -EINVAL;
-+	}
-+
-+	reg = ioremap(res->start, resource_size(res));
-+	if (!reg) {
-+		rc = -EBUSY;
-+		pr_err("%pfwP: ioremap failed\n", sswi_acpi_fwnode);
-+		goto ioremap_fail;
-+	}
-+
-+	/* Configure handlers for target CPUs */
-+	for (i = 0; i < nr_parent_irqs; i++) {
-+		rc = sswi_get_parent_hartid(sswi_acpi_fwnode, i, &hartid);
-+		if (rc) {
-+			pr_warn("%pfwP: hart ID for parent irq%d not found\n", sswi_acpi_fwnode, i);
-+			continue;
-+		}
-+
-+		cpu = riscv_hartid_to_cpuid(hartid);
-+		if (cpu < 0) {
-+			pr_warn("%pfwP: invalid cpuid for parent irq%d\n", sswi_acpi_fwnode, i);
-+			continue;
-+		}
-+
-+		per_cpu(sswi_cpu_regs, cpu) = reg + i * THEAD_ACLINT_xSWI_REGISTER_SIZE;
-+	}
-+
-+	/* If mulitple SSWI devices are present, do not register irq again */
-+	if (sswi_ipi_virq)
-+		return 0;
-+
-+	/* Do early setup of IPIs */
-+	rc = sswi_early_probe(sswi_acpi_fwnode);
-+	if (rc) {
-+		irq_domain_free_fwnode(sswi_acpi_fwnode);
-+		sswi_acpi_fwnode = NULL;
-+		goto probe_fail;
-+	}
-+
-+	return 0;
-+
-+probe_fail:
-+	iounmap(reg);
-+	irq_domain_free_fwnode(sswi_acpi_fwnode);
-+	sswi_acpi_fwnode = NULL;
-+ioremap_fail:
-+	kfree(res);
-+	return rc;
-+}
-+
-+IRQCHIP_ACPI_DECLARE(thead_aclint_sswi, ACPI_MADT_TYPE_IMSIC, NULL,
-+		1, thead_aclint_sswi_early_acpi_init);
-+#endif
 diff --git a/drivers/mailbox/Kconfig b/drivers/mailbox/Kconfig
 index bc2e265cb02d..a0186d27086f 100644
 --- a/drivers/mailbox/Kconfig
@@ -500883,7 +500742,7 @@ index b699839a7d4f..578f6f1565e2 100644
  		if (ret)
  			arch_teardown_dma_ops(dev);
 diff --git a/drivers/pci/pci.h b/drivers/pci/pci.h
-index f6869fc8f49b..e70fdb1bb006 100644
+index c8764000553b..f41944c32ea9 100644
 --- a/drivers/pci/pci.h
 +++ b/drivers/pci/pci.h
 @@ -611,9 +611,11 @@ static inline int pci_dev_specific_reset(struct pci_dev *dev, bool probe)

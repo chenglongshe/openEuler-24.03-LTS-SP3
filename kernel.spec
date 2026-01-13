@@ -1,5 +1,10 @@
+%ifarch sw_64
+%define with_signmodules  0
+%define with_kabichk 0
+%else
 %define with_signmodules  1
 %define with_kabichk 1
+%endif
 
 # Default without toolchain_clang
 %bcond_with toolchain_clang
@@ -42,7 +47,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       132
 %global maintenance_release .0.0
-%global pkg_release         .111
+%global pkg_release         .112
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -171,7 +176,7 @@ Provides: kernel-uname-r = %{KernelVer} kernel=%{KernelVer}
 
 Requires: dracut >= 001-7 grubby >= 8.28-2 initscripts >= 8.11.1-1 linux-firmware >= 20100806-2 module-init-tools >= 3.16-2
 
-ExclusiveArch: noarch aarch64 i686 x86_64 riscv64 ppc64le loongarch64
+ExclusiveArch: noarch aarch64 i686 x86_64 riscv64 ppc64le loongarch64 sw_64
 ExclusiveOS: Linux
 
 %if %{with_perf}
@@ -465,8 +470,14 @@ sed -i 's/CONFIG_LTO_NONE=y/# CONFIG_LTO_NONE is not set/' .config
 
 TargetImage=$(basename $(make -s image_name))
 
+%ifarch sw_64
+%{make} ARCH=%{Arch} %{?_smp_mflags}
+cp vmlinux ./arch/sw_64/boot/
+cp vmlinux ./arch/sw_64/boot/vmlinux.bin
+%else
 %{make} ARCH=%{Arch} $TargetImage %{?_smp_mflags}
 %{make} ARCH=%{Arch} modules %{?_smp_mflags}
+%endif
 
 %if 0%{?with_kabichk}
     chmod 0755 %{SOURCE18}
@@ -755,7 +766,7 @@ find $RPM_BUILD_ROOT/usr/include -name "\.*"  -exec rm -rf {} \;
 %endif
 
 # deal with vdso
-%ifnarch ppc64le
+%ifnarch ppc64le sw_64
 %{make} -s ARCH=%{Arch} INSTALL_MOD_PATH=$RPM_BUILD_ROOT vdso_install KERNELRELEASE=%{KernelVer}
 %endif
 if [ ! -s ldconfig-kernel.conf ]; then
@@ -943,6 +954,10 @@ if [ `uname -i` == "aarch64" ] &&
         [ -f /boot/EFI/grub2/grub.cfg ]; then
     /usr/bin/sh  %{_sbindir}/mkgrub-menu-%{version}-%{devel_release}%{?maintenance_release}%{?pkg_release}.sh %{version}-%{release}.aarch64  /boot/EFI/grub2/grub.cfg  remove
 fi
+if [ `uname -i` == "sw_64" ] &&
+        [ -f /boot/EFI/grub2/grub.cfg ]; then
+    /usr/bin/sh  %{_sbindir}/mkgrub-menu-%{version}-%{devel_release}%{?maintenance_release}%{?pkg_release}.sh %{version}-%{release}.aarch64  /boot/EFI/grub2/grub.cfg  remove
+fi
 
 %postun
 %{_sbindir}/new-kernel-pkg --rminitrd --rmmoddep --remove %{KernelVer} || exit $?
@@ -960,6 +975,9 @@ if [ `uname -i` == "loongarch64" ];then
 	[ "x${GRUB_CFG}" == "x" ] && [ -f /etc/grub2-efi.cfg ] && GRUB_CFG=`readlink -f /etc/grub2-efi.cfg`
 	[ "x${GRUB_CFG}" == "x" ] && [ -f /boot/efi/EFI/openEuler/grub.cfg ] && GRUB_CFG=/boot/efi/EFI/openEuler/grub.cfg
 	[ "x${GRUB_CFG}" != "x" ] && grub2-mkconfig -o ${GRUB_CFG}
+fi
+if [ `uname -i` == "sw_64" ];then
+        grub2-mkconfig -o /boot/efi/EFI/openEuler/grub.cfg
 fi
 
 %posttrans
@@ -1138,6 +1156,9 @@ fi
 %endif
 
 %changelog
+* Thu Jan 13 2025 wuzx<wuzx1226@qq.com> - 6.6.0-132.0.0.112
+- Add sw64 support in kernel.spec
+
 * Mon Dec 29 2025 Li Nan <linan122@huawei.com> - 6.6.0-132.0.0.111
 - !19763 ub: udma: bugfix related to spin lock.
 - ub: udma: bugfix related to spin lock.

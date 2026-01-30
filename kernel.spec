@@ -371,9 +371,7 @@ Applypatches series.conf %{_builddir}/kernel-%{version}/linux-%{KernelVer}
 %endif
 
 # riscv-kernel patch
-%ifarch riscv64
 %patch0001 -p1
-%endif
 
 %if "%toolchain" == "clang"
 %patch0002 -p1

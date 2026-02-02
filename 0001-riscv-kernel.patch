@@ -1,6 +1,6 @@
-From 306cafa3ace63a3ed7f233b4ff5a71a8040890ea Mon Sep 17 00:00:00 2001
+From bf1969008ea084a40ebf13fd252b21af48d8abcc Mon Sep 17 00:00:00 2001
 From: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
-Date: Sat, 24 Jan 2026 17:25:12 +0800
+Date: Tue, 3 Feb 2026 01:28:06 +0800
 Subject: [PATCH] riscv kernel
 
 Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
@@ -1605,6 +1605,7 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  drivers/watchdog/Makefile                     |     1 +
  drivers/watchdog/dw_wdt.c                     |    13 +-
  drivers/watchdog/th1520_wdt.c                 |   393 +
+ fs/proc/task_mmu.c                            |    14 +-
  include/acpi/acpi_bus.h                       |    40 +-
  include/acpi/actbl1.h                         |     3 +-
  include/acpi/actbl2.h                         |    83 +
@@ -1654,7 +1655,7 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  include/linux/kvm_host.h                      |     7 +-
  include/linux/mfd/spacemit_p1.h               |   250 +
  include/linux/mlx4/device.h                   |     2 +-
- include/linux/mm.h                            |    16 +
+ include/linux/mm.h                            |    21 +-
  include/linux/msi.h                           |    34 +-
  include/linux/pci-ecam.h                      |     1 +
  include/linux/perf/riscv_pmu.h                |     3 +
@@ -1769,7 +1770,7 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  .../selftests/riscv/sse/run_sse_test.sh       |    44 +
  .../selftests/riscv/vector/vstate_prctl.c     |    10 +-
  virt/kvm/eventfd.c                            |    12 +-
- 1764 files changed, 630601 insertions(+), 4272 deletions(-)
+ 1765 files changed, 630608 insertions(+), 4284 deletions(-)
  rename Documentation/{ => arch}/riscv/acpi.rst (100%)
  rename Documentation/{ => arch}/riscv/boot-image-header.rst (100%)
  rename Documentation/{ => arch}/riscv/boot.rst (100%)
@@ -5938,10 +5939,10 @@ index 000000000000..f4a63904c3bc
 +		};
 \ No newline at end of file
 diff --git a/Documentation/devicetree/bindings/vendor-prefixes.yaml b/Documentation/devicetree/bindings/vendor-prefixes.yaml
-index 7ab77b7e52be..cbe4d295896b 100644
+index 923f085c67e6..a41cff03c580 100644
 --- a/Documentation/devicetree/bindings/vendor-prefixes.yaml
 +++ b/Documentation/devicetree/bindings/vendor-prefixes.yaml
-@@ -1442,6 +1442,8 @@ patternProperties:
+@@ -1444,6 +1444,8 @@ patternProperties:
      description: Ufi Space Co., Ltd.
    "^ugoos,.*":
      description: Ugoos Industrial Co., Ltd.
@@ -5950,7 +5951,7 @@ index 7ab77b7e52be..cbe4d295896b 100644
    "^uniwest,.*":
      description: United Western Technologies Corp (UniWest)
    "^upisemi,.*":
-@@ -1600,6 +1602,8 @@ patternProperties:
+@@ -1602,6 +1604,8 @@ patternProperties:
      description: ZTE Corp.
    "^zyxel,.*":
      description: ZyXEL Communications Corp.
@@ -6480,7 +6481,7 @@ index e6199cc299b1..dd554863f372 100644
  RNBD BLOCK DRIVERS
  M:	Md. Haris Iqbal <haris.iqbal@ionos.com>
 diff --git a/arch/arm64/Kconfig b/arch/arm64/Kconfig
-index c3b38c890b45..a736a98cc77b 100644
+index ef8c524a296d..b0bc9c868a97 100644
 --- a/arch/arm64/Kconfig
 +++ b/arch/arm64/Kconfig
 @@ -1633,7 +1633,6 @@ config ARM64_BOOTPARAM_HOTPLUG_CPU0
@@ -35090,7 +35091,7 @@ index 000000000000..06d8e6d78633
 +CONFIG_DWMAC_SPACEMIT_ETHQOS=m
 +CONFIG_MMC_SDHCI_OF_K1=y
 diff --git a/arch/riscv/configs/openeuler_defconfig b/arch/riscv/configs/openeuler_defconfig
-index 61f2b2f12589..3295a848e4aa 100644
+index 4a9b4b7da940..9ba75ab69127 100644
 --- a/arch/riscv/configs/openeuler_defconfig
 +++ b/arch/riscv/configs/openeuler_defconfig
 @@ -44,6 +44,8 @@ CONFIG_IRQ_DOMAIN_HIERARCHY=y
@@ -35130,7 +35131,7 @@ index 61f2b2f12589..3295a848e4aa 100644
  CONFIG_ARCH_SUPPORTS_INT128=y
  CONFIG_NUMA_BALANCING=y
 @@ -160,6 +164,7 @@ CONFIG_MEMCG=y
- # CONFIG_MEMCG_V1_RECLAIM is not set
+ # CONFIG_MEMCG_QOS is not set
  # CONFIG_MEMCG_MEMFS_INFO is not set
  CONFIG_MEMCG_KMEM=y
 +# CONFIG_MEMCG_KMEM_STOCK is not set
@@ -42515,7 +42516,7 @@ index 3272ca7a5270..b99bd66107a6 100644
  
  static inline u64 riscv_page_mtmask(void)
 diff --git a/arch/riscv/include/asm/pgtable.h b/arch/riscv/include/asm/pgtable.h
-index e58315cedfd3..980e435e1451 100644
+index fa22c1e56c20..745c810b618a 100644
 --- a/arch/riscv/include/asm/pgtable.h
 +++ b/arch/riscv/include/asm/pgtable.h
 @@ -117,6 +117,7 @@
@@ -50764,7 +50765,7 @@ index d520b25d8561..06a989dcd2d5 100644
  		break;
  	}
 diff --git a/arch/riscv/kvm/vcpu_sbi.c b/arch/riscv/kvm/vcpu_sbi.c
-index be43278109f4..7de128be8db9 100644
+index a71d33cd81d3..1fe70d2bc2ba 100644
 --- a/arch/riscv/kvm/vcpu_sbi.c
 +++ b/arch/riscv/kvm/vcpu_sbi.c
 @@ -66,6 +66,14 @@ static const struct kvm_riscv_sbi_extension_entry sbi_ext[] = {
@@ -51016,7 +51017,7 @@ index be43278109f4..7de128be8db9 100644
 +	}
 +}
 diff --git a/arch/riscv/kvm/vcpu_sbi_replace.c b/arch/riscv/kvm/vcpu_sbi_replace.c
-index 87ec68ed52d7..5fbf3f94f1e8 100644
+index 36f5386c60db..b17fad091bab 100644
 --- a/arch/riscv/kvm/vcpu_sbi_replace.c
 +++ b/arch/riscv/kvm/vcpu_sbi_replace.c
 @@ -184,3 +184,35 @@ const struct kvm_vcpu_sbi_extension vcpu_sbi_ext_srst = {
@@ -53383,10 +53384,10 @@ index 98a2ab3b6844..1a418424d250 100644
  
  static void acpi_lpss_link_consumer(struct device *dev1,
 diff --git a/drivers/acpi/apei/Kconfig b/drivers/acpi/apei/Kconfig
-index 1dce3ad7c9bd..de7707cea07f 100644
+index 5f34dd572829..196b01448cab 100644
 --- a/drivers/acpi/apei/Kconfig
 +++ b/drivers/acpi/apei/Kconfig
-@@ -52,6 +52,11 @@ config ACPI_APEI_SEA
+@@ -53,6 +53,11 @@ config ACPI_APEI_SEA
  	depends on ARM64 && ACPI_APEI_GHES
  	default y
  
@@ -53399,7 +53400,7 @@ index 1dce3ad7c9bd..de7707cea07f 100644
  	bool "APEI memory error recovering support"
  	depends on ACPI_APEI && MEMORY_FAILURE
 diff --git a/drivers/acpi/apei/ghes.c b/drivers/acpi/apei/ghes.c
-index 97a068d86396..629b07dde5be 100644
+index 0ab935513043..4fb564a3eaa7 100644
 --- a/drivers/acpi/apei/ghes.c
 +++ b/drivers/acpi/apei/ghes.c
 @@ -17,6 +17,7 @@
@@ -53709,7 +53710,7 @@ index ebb52d2b22de..374d52ef4188 100644
  
  static void __init acpi_iort_register_irq(int hwirq, const char *name,
 diff --git a/drivers/acpi/bus.c b/drivers/acpi/bus.c
-index e0800d1f8ff7..5ae0f1aa57ce 100644
+index bb316974ce91..923838bf36f1 100644
 --- a/drivers/acpi/bus.c
 +++ b/drivers/acpi/bus.c
 @@ -1179,6 +1179,9 @@ static int __init acpi_bus_init_irq(void)
@@ -53722,7 +53723,7 @@ index e0800d1f8ff7..5ae0f1aa57ce 100644
  	default:
  		pr_info("Unknown interrupt routing model\n");
  		return -ENODEV;
-@@ -1435,6 +1438,7 @@ static int __init acpi_init(void)
+@@ -1437,6 +1440,7 @@ static int __init acpi_init(void)
  	acpi_hest_init();
  	acpi_ghes_init();
  	acpi_arm_init();
@@ -69031,10 +69032,10 @@ index 000000000000..d730ad085e0b
 +MODULE_DESCRIPTION("Spacemit K1 Peripheral DMA Controller Driver");
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/firmware/Kconfig b/drivers/firmware/Kconfig
-index ce334acecfa4..074570c08270 100644
+index f970065c5290..6251e491da04 100644
 --- a/drivers/firmware/Kconfig
 +++ b/drivers/firmware/Kconfig
-@@ -155,7 +155,7 @@ config RASPBERRYPI_FIRMWARE
+@@ -154,7 +154,7 @@ config RASPBERRYPI_FIRMWARE
  
  config FW_CFG_SYSFS
  	tristate "QEMU fw_cfg device support in sysfs"
@@ -69043,7 +69044,7 @@ index ce334acecfa4..074570c08270 100644
  	depends on HAS_IOPORT_MAP
  	default n
  	help
-@@ -312,9 +312,11 @@ source "drivers/firmware/efi/Kconfig"
+@@ -311,9 +311,11 @@ source "drivers/firmware/efi/Kconfig"
  source "drivers/firmware/imx/Kconfig"
  source "drivers/firmware/meson/Kconfig"
  source "drivers/firmware/psci/Kconfig"
@@ -71516,10 +71517,10 @@ index 000000000000..cd2d6dca99d5
 +}
 +subsys_initcall(k1_gpio_init);
 diff --git a/drivers/gpio/gpio-pca953x.c b/drivers/gpio/gpio-pca953x.c
-index b882b26ab500..d502bb36434b 100644
+index faadbe66b23e..ef4ad9b0d077 100644
 --- a/drivers/gpio/gpio-pca953x.c
 +++ b/drivers/gpio/gpio-pca953x.c
-@@ -1322,12 +1322,20 @@ static const struct of_device_id pca953x_dt_ids[] = {
+@@ -1323,12 +1323,20 @@ static const struct of_device_id pca953x_dt_ids[] = {
  
  MODULE_DEVICE_TABLE(of, pca953x_dt_ids);
  
@@ -72039,7 +72040,7 @@ index f93fd0ac8661..caff5405c5f4 100644
  obj-$(CONFIG_DRM_PHYTIUM) += phytium/
 +obj-$(CONFIG_DRM_VERISILICON) += verisilicon/
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c
-index 9a2f16b4182a..40b19837770d 100644
+index cc708266a439..52fea0902367 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c
 @@ -1113,6 +1113,8 @@ int amdgpu_device_resize_fb_bar(struct amdgpu_device *adev)
@@ -379767,10 +379768,10 @@ index 373bcd79257e..9dcf95640cf7 100644
  			err = -ENOMEM;
  			goto free;
 diff --git a/drivers/gpu/drm/ttm/ttm_bo_util.c b/drivers/gpu/drm/ttm/ttm_bo_util.c
-index 0b3f4267130c..f469067c8187 100644
+index 64606104551c..8392393b7bf5 100644
 --- a/drivers/gpu/drm/ttm/ttm_bo_util.c
 +++ b/drivers/gpu/drm/ttm/ttm_bo_util.c
-@@ -354,6 +354,7 @@ static int ttm_bo_kmap_ttm(struct ttm_buffer_object *bo,
+@@ -355,6 +355,7 @@ static int ttm_bo_kmap_ttm(struct ttm_buffer_object *bo,
  	if (ret)
  		return ret;
  
@@ -379778,7 +379779,7 @@ index 0b3f4267130c..f469067c8187 100644
  	if (num_pages == 1 && ttm->caching == ttm_cached &&
  	    !(man->use_tt && (ttm->page_flags & TTM_TT_FLAG_DECRYPTED))) {
  		/*
-@@ -364,7 +365,9 @@ static int ttm_bo_kmap_ttm(struct ttm_buffer_object *bo,
+@@ -365,7 +366,9 @@ static int ttm_bo_kmap_ttm(struct ttm_buffer_object *bo,
  		map->bo_kmap_type = ttm_bo_map_kmap;
  		map->page = ttm->pages[start_page];
  		map->virtual = kmap(map->page);
@@ -391602,7 +391603,7 @@ index 738519b0a9cb..a4598474fc82 100644
  obj-$(CONFIG_I2C_EG20T)		+= i2c-eg20t.o
  obj-$(CONFIG_I2C_EMEV2)		+= i2c-emev2.o
 diff --git a/drivers/i2c/busses/i2c-designware-common.c b/drivers/i2c/busses/i2c-designware-common.c
-index c283743916fe..0bc9f45ebc54 100644
+index 0134371112f1..082d00a1f916 100644
 --- a/drivers/i2c/busses/i2c-designware-common.c
 +++ b/drivers/i2c/busses/i2c-designware-common.c
 @@ -28,6 +28,8 @@
@@ -391647,7 +391648,7 @@ index c283743916fe..0bc9f45ebc54 100644
  
  void i2c_dw_adjust_bus_speed(struct dw_i2c_dev *dev)
 diff --git a/drivers/i2c/busses/i2c-designware-core.h b/drivers/i2c/busses/i2c-designware-core.h
-index d4909e9b1c84..22855b69d912 100644
+index a7faeaea1163..40f8f370a6f7 100644
 --- a/drivers/i2c/busses/i2c-designware-core.h
 +++ b/drivers/i2c/busses/i2c-designware-core.h
 @@ -17,7 +17,7 @@
@@ -391659,7 +391660,7 @@ index d4909e9b1c84..22855b69d912 100644
  #define DW_IC_DEFAULT_FUNCTIONALITY		(I2C_FUNC_I2C | \
  						 I2C_FUNC_SMBUS_BYTE | \
  						 I2C_FUNC_SMBUS_BYTE_DATA | \
-@@ -248,6 +248,18 @@ struct reset_control;
+@@ -247,6 +247,18 @@ struct reset_control;
   * values than the one computed based only on the input clock frequency.
   * Leave them to be %0 if not used.
   */
@@ -391678,7 +391679,7 @@ index d4909e9b1c84..22855b69d912 100644
  struct dw_i2c_dev {
  	struct device		*dev;
  	struct regmap		*map;
-@@ -271,6 +283,7 @@ struct dw_i2c_dev {
+@@ -270,6 +282,7 @@ struct dw_i2c_dev {
  	u8			*rx_buf;
  	int			msg_err;
  	unsigned int		status;
@@ -391686,7 +391687,7 @@ index d4909e9b1c84..22855b69d912 100644
  	unsigned int		abort_source;
  	int			irq;
  	u32			flags;
-@@ -300,6 +313,11 @@ struct dw_i2c_dev {
+@@ -298,6 +311,11 @@ struct dw_i2c_dev {
  	int			(*set_sda_hold_time)(struct dw_i2c_dev *dev);
  	int			mode;
  	struct i2c_bus_recovery_info rinfo;
@@ -391698,7 +391699,7 @@ index d4909e9b1c84..22855b69d912 100644
  };
  
  #define ACCESS_INTR_MASK			BIT(0)
-@@ -401,6 +419,8 @@ void i2c_dw_adjust_bus_speed(struct dw_i2c_dev *dev);
+@@ -400,6 +418,8 @@ void i2c_dw_adjust_bus_speed(struct dw_i2c_dev *dev);
  
  #if IS_ENABLED(CONFIG_ACPI)
  int i2c_dw_acpi_configure(struct device *device);
@@ -391708,7 +391709,7 @@ index d4909e9b1c84..22855b69d912 100644
 +int i2c_dw_dt_configure(struct device *device);
  #endif
 diff --git a/drivers/i2c/busses/i2c-designware-master.c b/drivers/i2c/busses/i2c-designware-master.c
-index 042642a93cf2..7825869126c6 100644
+index e865869ccc50..b00a1225b746 100644
 --- a/drivers/i2c/busses/i2c-designware-master.c
 +++ b/drivers/i2c/busses/i2c-designware-master.c
 @@ -23,6 +23,7 @@
@@ -391834,7 +391835,7 @@ index 042642a93cf2..7825869126c6 100644
  	else if (unlikely(dev->flags & ACCESS_INTR_MASK)) {
  		/* Workaround to trigger pending interrupt */
  		regmap_read(dev->map, DW_IC_INTR_MASK, &stat);
-@@ -1022,9 +1063,27 @@ int i2c_dw_probe_master(struct dw_i2c_dev *dev)
+@@ -997,9 +1038,27 @@ int i2c_dw_probe_master(struct dw_i2c_dev *dev)
  	struct i2c_adapter *adap = &dev->adapter;
  	unsigned long irq_flags;
  	unsigned int ic_con;
@@ -391861,7 +391862,7 @@ index 042642a93cf2..7825869126c6 100644
 +
  
  	dev->init = i2c_dw_init_master;
- 	dev->disable = i2c_dw_disable;
+ 
 diff --git a/drivers/i2c/busses/i2c-designware-master_dma.c b/drivers/i2c/busses/i2c-designware-master_dma.c
 new file mode 100644
 index 000000000000..cfdd0ee414da
@@ -392229,7 +392230,7 @@ index 000000000000..e25cc243c9bc
 +int i2c_dw_xfer_dma_deinit(struct dw_i2c_dev *dev);
 +
 diff --git a/drivers/i2c/busses/i2c-designware-platdrv.c b/drivers/i2c/busses/i2c-designware-platdrv.c
-index 11a75130a109..dfd49670d6d2 100644
+index 3ba563eee10d..7c45ce81c690 100644
 --- a/drivers/i2c/busses/i2c-designware-platdrv.c
 +++ b/drivers/i2c/busses/i2c-designware-platdrv.c
 @@ -58,6 +58,7 @@ static const struct acpi_device_id dw_i2c_acpi_match[] = {
@@ -392240,7 +392241,7 @@ index 11a75130a109..dfd49670d6d2 100644
  	{ }
  };
  MODULE_DEVICE_TABLE(acpi, dw_i2c_acpi_match);
-@@ -322,6 +323,8 @@ static int dw_i2c_plat_probe(struct platform_device *pdev)
+@@ -323,6 +324,8 @@ static int dw_i2c_plat_probe(struct platform_device *pdev)
  
  	if (has_acpi_companion(&pdev->dev))
  		i2c_dw_acpi_configure(&pdev->dev);
@@ -396797,7 +396798,7 @@ index 000000000000..cfc44b7901ae
 +MODULE_DESCRIPTION("Spacemit P1 Power Key driver");
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/iommu/Kconfig b/drivers/iommu/Kconfig
-index 567f15f5b842..cc427017551b 100644
+index da4974138147..ab2163458f38 100644
 --- a/drivers/iommu/Kconfig
 +++ b/drivers/iommu/Kconfig
 @@ -150,7 +150,7 @@ config OF_IOMMU
@@ -397534,7 +397535,7 @@ index f163aa0129f4..43bc0d6ac4f0 100644
  			      const struct iommu_ops *ops, struct bus_type *bus,
  			      struct notifier_block *nb);
 diff --git a/drivers/iommu/iommu.c b/drivers/iommu/iommu.c
-index 4d76e3a6afaa..00d68f37dd8a 100644
+index 507552e7e152..1aa412447675 100644
 --- a/drivers/iommu/iommu.c
 +++ b/drivers/iommu/iommu.c
 @@ -355,7 +355,7 @@ static struct dev_iommu *dev_iommu_get(struct device *dev)
@@ -397715,7 +397716,7 @@ index 4d76e3a6afaa..00d68f37dd8a 100644
  
  void iommu_domain_free(struct iommu_domain *domain)
  {
-@@ -3068,13 +3041,16 @@ const struct iommu_ops *iommu_ops_from_fwnode(struct fwnode_handle *fwnode)
+@@ -3070,13 +3043,16 @@ const struct iommu_ops *iommu_ops_from_fwnode(struct fwnode_handle *fwnode)
  	return ops;
  }
  
@@ -397735,7 +397736,7 @@ index 4d76e3a6afaa..00d68f37dd8a 100644
  
  	if (!dev_iommu_get(dev))
  		return -ENOMEM;
-@@ -3084,9 +3060,8 @@ int iommu_fwspec_init(struct device *dev, struct fwnode_handle *iommu_fwnode,
+@@ -3086,9 +3062,8 @@ int iommu_fwspec_init(struct device *dev, struct fwnode_handle *iommu_fwnode,
  	if (!fwspec)
  		return -ENOMEM;
  
@@ -397746,7 +397747,7 @@ index 4d76e3a6afaa..00d68f37dd8a 100644
  	dev_iommu_fwspec_set(dev, fwspec);
  	return 0;
  }
-@@ -3102,9 +3077,8 @@ void iommu_fwspec_free(struct device *dev)
+@@ -3104,9 +3079,8 @@ void iommu_fwspec_free(struct device *dev)
  		dev_iommu_fwspec_set(dev, NULL);
  	}
  }
@@ -397757,7 +397758,7 @@ index 4d76e3a6afaa..00d68f37dd8a 100644
  {
  	struct iommu_fwspec *fwspec = dev_iommu_fwspec_get(dev);
  	int i, new_num;
-@@ -3369,6 +3343,11 @@ int iommu_device_use_default_domain(struct device *dev)
+@@ -3371,6 +3345,11 @@ int iommu_device_use_default_domain(struct device *dev)
  		return 0;
  
  	mutex_lock(&group->mutex);
@@ -397769,7 +397770,7 @@ index 4d76e3a6afaa..00d68f37dd8a 100644
  	if (group->owner_cnt) {
  		if (group->owner || !iommu_is_default_domain(group) ||
  		    !xa_empty(&group->pasid_array)) {
-@@ -3466,6 +3445,11 @@ int iommu_group_claim_dma_owner(struct iommu_group *group, void *owner)
+@@ -3468,6 +3447,11 @@ int iommu_group_claim_dma_owner(struct iommu_group *group, void *owner)
  		return -EINVAL;
  
  	mutex_lock(&group->mutex);
@@ -401783,7 +401784,7 @@ index 000000000000..b467995026bd
 +
 +#endif
 diff --git a/drivers/iommu/rockchip-iommu.c b/drivers/iommu/rockchip-iommu.c
-index 2685861c0a12..da79d9f4cf63 100644
+index b0f66e83f13d..e77a20f1dff8 100644
 --- a/drivers/iommu/rockchip-iommu.c
 +++ b/drivers/iommu/rockchip-iommu.c
 @@ -1140,7 +1140,7 @@ static void rk_iommu_release_device(struct device *dev)
@@ -410413,7 +410414,7 @@ index 9796a3cb3ca6..65e8c29bf7f3 100644
  int sdhci_execute_tuning(struct mmc_host *mmc, u32 opcode)
  {
 diff --git a/drivers/mmc/host/sdhci.h b/drivers/mmc/host/sdhci.h
-index a315cee69809..45c945df411a 100644
+index 16d7bff9eae5..74a32b75be2b 100644
 --- a/drivers/mmc/host/sdhci.h
 +++ b/drivers/mmc/host/sdhci.h
 @@ -794,6 +794,7 @@ void sdhci_set_bus_width(struct sdhci_host *host, int width);
@@ -410424,7 +410425,7 @@ index a315cee69809..45c945df411a 100644
  void sdhci_set_ios(struct mmc_host *mmc, struct mmc_ios *ios);
  int sdhci_start_signal_voltage_switch(struct mmc_host *mmc,
  				      struct mmc_ios *ios);
-@@ -824,5 +825,8 @@ void sdhci_abort_tuning(struct sdhci_host *host, u32 opcode);
+@@ -824,6 +825,9 @@ void sdhci_abort_tuning(struct sdhci_host *host, u32 opcode);
  void sdhci_switch_external_dma(struct sdhci_host *host, bool en);
  void sdhci_set_data_timeout_irq(struct sdhci_host *host, bool enable);
  void __sdhci_set_timeout(struct sdhci_host *host, struct mmc_command *cmd);
@@ -410432,7 +410433,8 @@ index a315cee69809..45c945df411a 100644
 +bool sdhci_send_command(struct sdhci_host *host, struct mmc_command *cmd);
 +#endif
  
- #endif /* __SDHCI_HW_H */
+ #if defined(CONFIG_DYNAMIC_DEBUG) || \
+ 	(defined(CONFIG_DYNAMIC_DEBUG_CORE) && defined(DYNAMIC_DEBUG_MODULE))
 diff --git a/drivers/mtd/spi-nor/controllers/Kconfig b/drivers/mtd/spi-nor/controllers/Kconfig
 index ca45dcd3ffe8..d2138370f1fc 100644
 --- a/drivers/mtd/spi-nor/controllers/Kconfig
@@ -501264,10 +501266,10 @@ index 000000000000..012b90c9770a
 +
 +#endif
 diff --git a/drivers/net/wireless/ath/ath10k/snoc.c b/drivers/net/wireless/ath/ath10k/snoc.c
-index 2c39bad7ebfb..bd3f956c44e1 100644
+index 1d06d4125992..63e7c15a736e 100644
 --- a/drivers/net/wireless/ath/ath10k/snoc.c
 +++ b/drivers/net/wireless/ath/ath10k/snoc.c
-@@ -1632,10 +1632,10 @@ static int ath10k_fw_init(struct ath10k *ar)
+@@ -1634,10 +1634,10 @@ static int ath10k_fw_init(struct ath10k *ar)
  
  	ar_snoc->fw.dev = &pdev->dev;
  
@@ -503840,12 +503842,12 @@ index a7170fd0e847..fc819020d51d 100644
  			dev_err(pci->dev, "Failed to set MEM range %pr\n",
  				entry->res);
 diff --git a/drivers/pci/controller/dwc/pcie-designware.c b/drivers/pci/controller/dwc/pcie-designware.c
-index 2b60d20dfdf5..454ba04805a8 100644
+index 717af1b757f0..d660b16443c6 100644
 --- a/drivers/pci/controller/dwc/pcie-designware.c
 +++ b/drivers/pci/controller/dwc/pcie-designware.c
-@@ -765,6 +765,10 @@ static void dw_pcie_link_set_max_link_width(struct dw_pcie *pci, u32 num_lanes)
+@@ -762,6 +762,10 @@ static void dw_pcie_link_set_max_link_width(struct dw_pcie *pci, u32 num_lanes)
+ 	case 8:
  		plc |= PORT_LINK_MODE_8_LANES;
- 		lwsc |= PORT_LOGIC_LINK_WIDTH_8_LANES;
  		break;
 +	case 16:
 +		plc |= PORT_LINK_MODE_16_LANES;
@@ -506218,7 +506220,7 @@ index 6ad5427490b5..2fa2f91a5de3 100644
  
  static int altera_irq_domain_alloc(struct irq_domain *domain, unsigned int virq,
 diff --git a/drivers/pci/controller/pcie-brcmstb.c b/drivers/pci/controller/pcie-brcmstb.c
-index 940af934ce1b..52a39d649b94 100644
+index 9bcf4c68058e..87d7c1876a6a 100644
 --- a/drivers/pci/controller/pcie-brcmstb.c
 +++ b/drivers/pci/controller/pcie-brcmstb.c
 @@ -439,8 +439,8 @@ static struct irq_chip brcm_msi_irq_chip = {
@@ -506436,10 +506438,10 @@ index cb6e9f7b0152..0b534f73a942 100644
  };
  
 diff --git a/drivers/pci/controller/vmd.c b/drivers/pci/controller/vmd.c
-index dfa222e02c4d..333c23a7f0a0 100644
+index ad82feff0405..039c491709e5 100644
 --- a/drivers/pci/controller/vmd.c
 +++ b/drivers/pci/controller/vmd.c
-@@ -204,22 +204,11 @@ static void vmd_irq_disable(struct irq_data *data)
+@@ -206,22 +206,11 @@ static void vmd_irq_disable(struct irq_data *data)
  	raw_spin_unlock_irqrestore(&list_lock, flags);
  }
  
@@ -506462,7 +506464,7 @@ index dfa222e02c4d..333c23a7f0a0 100644
  };
  
  static irq_hw_number_t vmd_get_hwirq(struct msi_domain_info *info,
-@@ -326,7 +315,7 @@ static struct msi_domain_ops vmd_msi_domain_ops = {
+@@ -328,7 +317,7 @@ static struct msi_domain_ops vmd_msi_domain_ops = {
  
  static struct msi_domain_info vmd_msi_domain_info = {
  	.flags		= MSI_FLAG_USE_DEF_DOM_OPS | MSI_FLAG_USE_DEF_CHIP_OPS |
@@ -518035,7 +518037,7 @@ index 000000000000..dea23e7d127e
 +MODULE_DESCRIPTION("XuanTie TH1520 Aon regulator virtual driver");
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/remoteproc/remoteproc_core.c b/drivers/remoteproc/remoteproc_core.c
-index 0c363ca566ff..748eeb966c06 100644
+index 2d4ae3b5af86..1f3f4c4a62c7 100644
 --- a/drivers/remoteproc/remoteproc_core.c
 +++ b/drivers/remoteproc/remoteproc_core.c
 @@ -108,10 +108,10 @@ static int rproc_enable_iommu(struct rproc *rproc)
@@ -637711,10 +637713,10 @@ index ed3953bd0407..469ad26cde48 100644
  	.name = "port",
  	.suppress_bind_attrs = true,
 diff --git a/drivers/ufs/host/ufs-qcom.c b/drivers/ufs/host/ufs-qcom.c
-index b7380a0bbb53..4b7b89af63ac 100644
+index affa71b889f3..c20ebee61f77 100644
 --- a/drivers/ufs/host/ufs-qcom.c
 +++ b/drivers/ufs/host/ufs-qcom.c
-@@ -1812,8 +1812,8 @@ static int ufs_qcom_config_esi(struct ufs_hba *hba)
+@@ -1811,8 +1811,8 @@ static int ufs_qcom_config_esi(struct ufs_hba *hba)
  	 * 2. Poll queues do not need ESI.
  	 */
  	nr_irqs = hba->nr_hw_queues - hba->nr_queues[HCTX_TYPE_POLL];
@@ -637725,7 +637727,7 @@ index b7380a0bbb53..4b7b89af63ac 100644
  	if (ret) {
  		dev_err(hba->dev, "Failed to request Platform MSI %d\n", ret);
  		goto out;
-@@ -1842,7 +1842,7 @@ static int ufs_qcom_config_esi(struct ufs_hba *hba)
+@@ -1841,7 +1841,7 @@ static int ufs_qcom_config_esi(struct ufs_hba *hba)
  			devm_free_irq(hba->dev, desc->irq, hba);
  		}
  		msi_unlock_descs(hba->dev);
@@ -637734,7 +637736,7 @@ index b7380a0bbb53..4b7b89af63ac 100644
  	} else {
  		if (host->hw_ver.major == 6 && host->hw_ver.minor == 0 &&
  		    host->hw_ver.step == 0) {
-@@ -1922,7 +1922,8 @@ static void ufs_qcom_remove(struct platform_device *pdev)
+@@ -1921,7 +1921,8 @@ static void ufs_qcom_remove(struct platform_device *pdev)
  
  	ufshcd_pltfrm_remove(pdev);
  	if (host->esi_enabled)
@@ -637784,7 +637786,7 @@ index fe1493d4bbe5..9422571d469d 100644
 +obj-$(CONFIG_USB_DWC3_RTK)		+= dwc3-rtk.o
 +obj-$(CONFIG_USB_DWC3_XUANTIE)		+= dwc3-xuantie.o
 diff --git a/drivers/usb/dwc3/core.c b/drivers/usb/dwc3/core.c
-index 30404461ef7d..7f1a85f471e5 100644
+index b7eaad099309..862692e26b3e 100644
 --- a/drivers/usb/dwc3/core.c
 +++ b/drivers/usb/dwc3/core.c
 @@ -42,6 +42,14 @@
@@ -638127,7 +638129,7 @@ index eb8f1756fd83..7615863a49df 100644
  	default y
  	help
 diff --git a/drivers/vfio/vfio_iommu_type1.c b/drivers/vfio/vfio_iommu_type1.c
-index 000d6a4bd06d..4d4932bd489a 100644
+index 66210fbe7dee..9669b1a2d80a 100644
 --- a/drivers/vfio/vfio_iommu_type1.c
 +++ b/drivers/vfio/vfio_iommu_type1.c
 @@ -2500,7 +2500,7 @@ static int vfio_iommu_domain_alloc(struct device *dev, void *data)
@@ -638684,6 +638686,48 @@ index 000000000000..80cb0b1e3d64
 +MODULE_AUTHOR("Wei.Liu <lw312886@linux.alibaba.com>");
 +MODULE_DESCRIPTION("PMIC Watchdog Driver for TH1520");
 +MODULE_LICENSE("GPL");
+diff --git a/fs/proc/task_mmu.c b/fs/proc/task_mmu.c
+index fa1678a431a5..411c36224ae8 100644
+--- a/fs/proc/task_mmu.c
++++ b/fs/proc/task_mmu.c
+@@ -33,9 +33,9 @@ void task_mem(struct seq_file *m, struct mm_struct *mm)
+ 	unsigned long text, lib, swap, anon, file, shmem;
+ 	unsigned long hiwater_vm, total_vm, hiwater_rss, total_rss;
+ 
+-	anon = get_mm_counter_sum(mm, MM_ANONPAGES);
+-	file = get_mm_counter_sum(mm, MM_FILEPAGES);
+-	shmem = get_mm_counter_sum(mm, MM_SHMEMPAGES);
++	anon = get_mm_counter(mm, MM_ANONPAGES);
++	file = get_mm_counter(mm, MM_FILEPAGES);
++	shmem = get_mm_counter(mm, MM_SHMEMPAGES);
+ 
+ 	/*
+ 	 * Note: to minimize their overhead, mm maintains hiwater_vm and
+@@ -56,7 +56,7 @@ void task_mem(struct seq_file *m, struct mm_struct *mm)
+ 	text = min(text, mm->exec_vm << PAGE_SHIFT);
+ 	lib = (mm->exec_vm << PAGE_SHIFT) - text;
+ 
+-	swap = get_mm_counter_sum(mm, MM_SWAPENTS);
++	swap = get_mm_counter(mm, MM_SWAPENTS);
+ 	SEQ_PUT_DEC("VmPeak:\t", hiwater_vm);
+ 	SEQ_PUT_DEC(" kB\nVmSize:\t", total_vm);
+ 	SEQ_PUT_DEC(" kB\nVmLck:\t", mm->locked_vm);
+@@ -90,12 +90,12 @@ unsigned long task_statm(struct mm_struct *mm,
+ 			 unsigned long *shared, unsigned long *text,
+ 			 unsigned long *data, unsigned long *resident)
+ {
+-	*shared = get_mm_counter_sum(mm, MM_FILEPAGES) +
+-			get_mm_counter_sum(mm, MM_SHMEMPAGES);
++	*shared = get_mm_counter(mm, MM_FILEPAGES) +
++			get_mm_counter(mm, MM_SHMEMPAGES);
+ 	*text = (PAGE_ALIGN(mm->end_code) - (mm->start_code & PAGE_MASK))
+ 								>> PAGE_SHIFT;
+ 	*data = mm->data_vm + mm->stack_vm;
+-	*resident = *shared + get_mm_counter_sum(mm, MM_ANONPAGES);
++	*resident = *shared + get_mm_counter(mm, MM_ANONPAGES);
+ 	return mm->total_vm;
+ }
+ 
 diff --git a/include/acpi/acpi_bus.h b/include/acpi/acpi_bus.h
 index 7c49c8a35005..b4124f0a08dc 100644
 --- a/include/acpi/acpi_bus.h
@@ -641983,7 +642027,7 @@ index 000000000000..c0370797443f
 +
 +#endif /* __DT_XUANTIE_TH1520_IOPMP_H__ */
 diff --git a/include/linux/acpi.h b/include/linux/acpi.h
-index 83bb76c7d5a1..f3aa975327b6 100644
+index a116ff262ef5..67e1590b11f0 100644
 --- a/include/linux/acpi.h
 +++ b/include/linux/acpi.h
 @@ -98,6 +98,7 @@ enum acpi_irq_model_id {
@@ -642007,7 +642051,7 @@ index 83bb76c7d5a1..f3aa975327b6 100644
  #ifndef PHYS_CPUID_INVALID
  typedef u32 phys_cpuid_t;
  #define PHYS_CPUID_INVALID (phys_cpuid_t)(-1)
-@@ -1348,6 +1355,8 @@ struct acpi_probe_entry {
+@@ -1355,6 +1362,8 @@ struct acpi_probe_entry {
  	kernel_ulong_t driver_data;
  };
  
@@ -642016,7 +642060,7 @@ index 83bb76c7d5a1..f3aa975327b6 100644
  #define ACPI_DECLARE_PROBE_ENTRY(table, name, table_id, subtable,	\
  				 valid, data, fn)			\
  	static const struct acpi_probe_entry __acpi_probe_##name	\
-@@ -1551,6 +1560,12 @@ void acpi_arm_init(void);
+@@ -1558,6 +1567,12 @@ void acpi_arm_init(void);
  static inline void acpi_arm_init(void) { }
  #endif
  
@@ -643158,7 +643202,7 @@ index 000000000000..52614b8dca58
 +
 +#endif /* __SPACEMIT_P1_H__ */
 diff --git a/include/linux/mlx4/device.h b/include/linux/mlx4/device.h
-index 27f42f713c89..7617930d3157 100644
+index 86f0f2a25a3d..3ba5d77221fd 100644
 --- a/include/linux/mlx4/device.h
 +++ b/include/linux/mlx4/device.h
 @@ -47,7 +47,7 @@
@@ -643171,10 +643215,22 @@ index 27f42f713c89..7617930d3157 100644
  #define MLX4_IS_LEGACY_EQ_MODE(dev_cap) ((dev_cap).num_comp_vectors < \
  					 (dev_cap).num_ports * MIN_MSIX_P_PORT)
 diff --git a/include/linux/mm.h b/include/linux/mm.h
-index 036822cb1b9d..a55100cc58f4 100644
+index 585197c9c2fc..a55100cc58f4 100644
 --- a/include/linux/mm.h
 +++ b/include/linux/mm.h
-@@ -3221,6 +3221,22 @@ static inline spinlock_t *pud_lock(struct mm_struct *mm, pud_t *pud)
+@@ -2653,11 +2653,6 @@ static inline unsigned long get_mm_counter(struct mm_struct *mm, int member)
+ 	return percpu_counter_atomic_read(fbc);
+ }
+ 
+-static inline unsigned long get_mm_counter_sum(struct mm_struct *mm, int member)
+-{
+-	return percpu_counter_sum_positive(&mm->rss_stat[member]);
+-}
+-
+ void mm_trace_rss_stat(struct mm_struct *mm, int member);
+ 
+ static inline void add_mm_counter(struct mm_struct *mm, int member, long value)
+@@ -3226,6 +3221,22 @@ static inline spinlock_t *pud_lock(struct mm_struct *mm, pud_t *pud)
  	return ptl;
  }
  
@@ -644491,10 +644547,10 @@ index add349889d0a..9af36490fb5d 100644
 +
  #endif /* _UAPILINUX_SERIAL_CORE_H */
 diff --git a/init/Kconfig b/init/Kconfig
-index f94a0c0894fc..5e3a69d02087 100644
+index ed39a42aceec..c535b791f7c8 100644
 --- a/init/Kconfig
 +++ b/init/Kconfig
-@@ -2260,6 +2260,9 @@ source "kernel/Kconfig.locks"
+@@ -2266,6 +2266,9 @@ source "kernel/Kconfig.locks"
  config ARCH_HAS_NON_OVERLAPPING_ADDRESS_SPACE
  	bool
  
@@ -645082,10 +645138,10 @@ index d9afdd7e588e..f71c3ab176e5 100644
  		++*switch_count;
  
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index da8b7c25cc6a..314641eb7fb3 100644
+index e60f19cb0fee..253e7ebf7cd4 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
-@@ -10822,6 +10822,9 @@ int can_migrate_task(struct task_struct *p, struct lb_env *env)
+@@ -10831,6 +10831,9 @@ int can_migrate_task(struct task_struct *p, struct lb_env *env)
  	if (kthread_is_per_cpu(p))
  		return 0;
  
@@ -645812,7 +645868,7 @@ index a11cd7d6295f..03ecfa43bc3a 100644
  			return -EPIPE;
  		}
 diff --git a/sound/pci/hda/hda_intel.c b/sound/pci/hda/hda_intel.c
-index 363756ac0c07..3e0e52c2aa56 100644
+index 4e8e7c1195da..a01a268b0ac7 100644
 --- a/sound/pci/hda/hda_intel.c
 +++ b/sound/pci/hda/hda_intel.c
 @@ -299,8 +299,7 @@ enum {

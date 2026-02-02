@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       136
 %global maintenance_release .0.0
-%global pkg_release         .115
+%global pkg_release         .116
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1138,6 +1138,10 @@ fi
 %endif
 
 %changelog
+* Mon Feb 2 2026 Mingzheng Xing <xingmingzheng@iscas.ac.cn> - 6.6.0-136.0.0.116
+- riscv kernel upgrade to 6.6.0-136.0.0
+- Fixed kernel patch conflicts.
+
 * Wed Jan 28 2026 Li Nan <linan122@huawei.com> - 6.6.0-136.0.0.115
 - !20020  ext4: fix e4b bitmap inconsistency reports
 - !20308  ext4: fix stale data issue on the iomap path

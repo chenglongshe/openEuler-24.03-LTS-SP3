@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       136
 %global maintenance_release .0.0
-%global pkg_release         .116
+%global pkg_release         .117
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1136,6 +1136,10 @@ fi
 %endif
 
 %changelog
+* Mon Feb 2 2026 Mingzheng Xing <xingmingzheng@iscas.ac.cn> - 6.6.0-136.0.0.117
+- riscv kernel upgrade to 6.6.0-136.0.0
+- Fixed kernel patch conflicts.
+
 * Fri Jan 30 2026 Hangfan Li <lihangfan@iscas.ac.cn> - 6.6.0-136.0.0.116
 - riscv: fix dtbs install
 

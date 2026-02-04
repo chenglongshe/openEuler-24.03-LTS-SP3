@@ -12,7 +12,7 @@
 
 %global KernelVer %{version}-%{release}.%{_target_cpu}
 
-%global hulkrelease 2601.5.0
+%global hulkrelease 2602.1.0
 
 %define with_patch 1
 
@@ -32,7 +32,7 @@
 
 Name:	 kernel
 Version: 4.19.90
-Release: %{hulkrelease}.0360
+Release: %{hulkrelease}.0361
 Summary: Linux Kernel
 License: GPLv2
 URL:	 http://www.kernel.org/
@@ -849,6 +849,18 @@ fi
 %endif
 
 %changelog
+
+* Wed Feb 04 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2602.1.0.0361
+- !20557  dm flakey: don't corrupt the zero page
+- dm flakey: don't corrupt the zero page
+- !20484  usb: typec: altmodes/displayport: fix pin_assignment_show
+- usb: typec: altmodes/displayport: fix pin_assignment_show
+- !20434  md/raid10: fix memleak of md thread
+- !20448  scsi/hiraid: Support New Raid feature
+- !20443  RDMA/mlx4: Prevent shift wrapping in set_user_sq_size()
+- scsi/hiraid: Support New Raid feature
+- RDMA/mlx4: Prevent shift wrapping in set_user_sq_size()
+- md/raid10: fix memleak of md thread
 
 * Wed Jan 28 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2601.5.0.0360
 - !20279  e1000: fix OOB in e1000_tbi_should_accept()

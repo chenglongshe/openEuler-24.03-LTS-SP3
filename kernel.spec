@@ -9,9 +9,9 @@
 
 %global upstream_version    5.10
 %global upstream_sublevel   0
-%global devel_release       299
+%global devel_release       300
 %global maintenance_release .0.0
-%global pkg_release         .201
+%global pkg_release         .202
 
 %define with_debuginfo 1
 # Do not recompute the build-id of vmlinux in find-debuginfo.sh
@@ -914,6 +914,310 @@ fi
 %endif
 
 %changelog
+* Wed Feb 04 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-300.0.0.202
+- !20464  rcu: Protect ->defer_qs_iw_pending from data race
+- !20318 net: hns3: check pf tc cfg when setting vf tc
+- !20522  CVE-2022-50616
+- !20423  use SYS_CNTVCTSS_EL0 for gettimeofday
+- regulator: core: Fix resolve supply lookup issue
+- regulator: core: Use different devices for resource allocation and DT lookup
+- !20382 [OLK 5.10]Use Hygon IBRS and IBPB rather than software-based mitigation to mitigate Retbleed and SRSO.
+- !19965  nvme-fc: use lock accessing port_state and rport state
+- !20226  leapraid: supports LeapRaid controller
+- !20436  fix CVE-2026-22998
+- rcu: Protect ->defer_qs_iw_pending from data race
+- !20449  scsi/hiraid: Support New Raid feature
+- !20252  ntfs: set dummy blocksize to read boot_block when mounting
+- !19920 [OLK-5.10] Backport patches soc_cache for kunpeng soc
+- !20335  Fix CVE-2025-37947
+- mm: Add PAGE_ALIGN_DOWN macro
+- soc cache: fix walk page parameter and drop incorrect check
+- soc cache: Fix incorrect error path of ioctl
+- soc cache: Fix incorrect size validation
+- soc cache: Enforce maintain type check
+- soc cache: Modify default config to compile HiSilicon SoC cache driver
+- !19858 [OLK-5.10] perf support for HiSilicon HIP12
+- !20331 Fix CVE-2025-39835
+- !20439 Fix CVE-2025-39945
+- !20251 Fix CVE-2025-38480
+- !20184 Fix CVE-2025-37770
+- !20185 Fix CVE-2022-49829
+- !20183 Fix CVE-2025-23138
+- !20240 Fix CVE-2025-21981
+- !20409  net: xfrm: Fix CVE-2025-40215
+- !20408  net: xfrm: Fix CVE-2025-39797
+- !20407  netfilter: allow exp not to be removed in nf_ct_find_expectation
+- !20406  bpf, sockmap: Avoid using sk_socket after free when sending
+- !20405  can: bcm: add locking for bcm_op runtime updates
+- !20404  RDMA/rxe: Fix slab-use-after-free Read in rxe_queue_cleanup bug
+- soc cache: Support cache maintenance for HiSilicon SoC Hydra Home Agent
+- scsi/hiraid: Support New Raid feature
+- !19950 【OLK-5.10】 Drivers GPU Patches from 6.6
+- !20422  driver core: fix potential null-ptr-deref in device_add()
+- cnic: Fix use-after-free bugs in cnic_delete_task
+- !20421  arch_topology: Fix incorrect error check in topology_parse_cpu_capacity()
+- !20420  usb: early: xhci-dbc: Fix a potential out-of-bound memory access
+- !20418  drivers: base: Free devm resources when unregistering a device
+- !20417  driver core: fix resource leak in device_add()
+- !20416  Fix CVE-2022-49309
+- !20415  kernel/resource: fix kfree() of bootmem memory again
+- !20414  drm/amd/pm/powerplay/hwmgr/vega20_thermal: Prevent division by zero
+- !20413  of: check previous kernel's ima-kexec-buffer against memory bounds
+- !20412  HID: core: Harden s32ton() against conversion to 0 bits
+- !20411  iommu/amd: Avoid stack buffer overflow from kernel cmdline
+- nvme-tcp: fix NULL pointer dereferences in nvmet_tcp_build_pdu_iovec
+- nvmet-tcp: remove boilerplate code
+- !20390  drm/radeon: delete radeon_fence_process in is_signaled, no deadlock
+- vdso: do cntvct workaround in the VDSO
+- arm64: vdso: remove two .altinstructions related symbols
+- arm64: vdso: use SYS_CNTVCTSS_EL0 for gettimeofday
+- arm64: alternative: patch alternatives in the vDSO
+- arm64: module: move find_section to header
+- driver core: fix potential null-ptr-deref in device_add()
+- arch_topology: Fix incorrect error check in topology_parse_cpu_capacity()
+- usb: early: xhci-dbc: Fix a potential out-of-bound memory access
+- drivers: base: Free devm resources when unregistering a device
+- driver core: fix resource leak in device_add()
+- drivers: staging: rtl8723bs: Fix locking in rtw_scan_timeout_handler()
+- drivers: staging: rtl8723bs: Fix deadlock in rtw_surveydone_event_callback()
+- !20383  usb: cdns3: fix random warning message when driver load
+- kernel/resource: fix kfree() of bootmem memory again
+- drm/amd/pm/powerplay/hwmgr/vega20_thermal: Prevent division by zero
+- of: check previous kernel's ima-kexec-buffer against memory bounds
+- HID: core: Harden s32ton() against conversion to 0 bits
+- !19959 【OLK-5.10】Support NMI Watchdog
+- iommu/amd: Avoid stack buffer overflow from kernel cmdline
+- xfrm: also call xfrm_state_delete_tunnel at destroy time for states that were never added
+- xfrm: delete x->tunnel as we delete x
+- xfrm: xfrm_alloc_spi shouldn't use 0 as SPI
+- xfrm: Duplicate SPI Handling
+- netfilter: allow exp not to be removed in nf_ct_find_expectation
+- bpf, sockmap: Avoid using sk_socket after free when sending
+- can: bcm: add locking for bcm_op runtime updates
+- RDMA/rxe: Fix slab-use-after-free Read in rxe_queue_cleanup bug
+- x86/hw-vuln:Support hardware-based mitigation for Retbleed and SRSO via Hygon IBRS to avoid performance degradation caused by software-based mitigation.
+- drm/radeon: delete radeon_fence_process in is_signaled, no deadlock
+- arm64/watchdog_hld: Add a cpufreq notifier for update watchdog thresh
+- watchdog/perf: Provide function for adjusting the event period
+- config: enable CONFIG_ARM64_NMI and CONFIG_HARDLOCKUP_DETECTOR_PERF for arm64
+- irqchip/gic-v3: Fix one race condition due to NMI withdraw
+- watchdog: Fix call trace when failed to initialize sdei
+- watchdog: Support watchdog_sdei coexist with existing watchdogs
+- init: only move down lockup_detector_init() when sdei_watchdog is enabled
+- arm64: enable perf events based hard lockup detector
+- arm64: add hw_nmi_get_sample_period for preparation of lockup detector
+- usb: cdns3: fix random warning message when driver load
+- !20051  smb3: fix for slab out of bounds on mount to ksmbd
+- comedi: Fix use of uninitialized data in insn_rw_emulate_bits()
+- watch_queue: fix pipe accounting mismatch
+- drm/amd/pm/powerplay: Prevent division by zero
+- !20357  ext4: fix e4b bitmap inconsistency reports
+- ice: fix memory leak in aRFS after reset
+- drm/hisilicon/hibmc: hibmc-drm bugfix for DP
+- !19940 [OLK-5.10] Add workaround for HIP09/HIP10/HIP10C/HIP12 erratum 162100803/162200807/162400807/165010802 patches from 6.6
+- drm/hisilicon/hibmc:fix KVM is not displaying when GRUB VGA is on
+- drm/hisilicon/hibmc: fix irq_request()'s irq name variable is local
+- drm/hisilicon/hibmc: fix HPD interrupts triggering the wrong behavior
+- drm/hisilicon/hibmc: Getting connector info and EDID by using AUX channel
+- drm/hisilicon/hibmc: Add vga connector detect functions
+- drm/hisilicon/hibmc: Add MSI irq getting and requesting for HPD
+- drm/hisilicon/hibmc: Enable this hot plug detect of irq feature
+- drm/hisilicon/hibmc: Add colorbar-cfg feature and its debugfs file
+- drm/hisilicon/hibmc: Refactor the member of drm_aux in struct hibmc_dp
+- drm/hisilicon/hibmc: Add dp serdes cfg in dp process
+- drm/hisilicon/hibmc: Add dp serdes cfg to adjust serdes rate, voltage and pre-emphasis
+- drm/hisilicon/hibmc: Restructuring the header dp_reg.h
+- drm/hisilicon/hibmc: select CONFIG_DRM_DISPLAY_DP_HELPER
+- drm: Call drm_atomic_helper_shutdown() at shutdown time for misc drivers
+- drm/ast: Implement polling for VGA and SIL164 connectors
+- drm/sysfs: Register "ddc" symlink later
+- drm/hisilicon/hibmc: add dp module in hibmc
+- drm/hisilicon/hibmc: refactored struct hibmc_drm_private
+- drm/hisilicon/hibmc: add dp hw moduel in hibmc driver
+- drm/hisilicon/hibmc: add dp link moduel in hibmc drivers
+- drm/hisilicon/hibmc: add dp aux in hibmc drivers
+- gic: increase the arch_timer priority to avoid hardlockup
+- openeuler_defconfig: Add CONFIG_HISILICON_ERRATUM_162100803
+- drm/scheduler: fix fence ref counting
+- !19855 [OLK-5.10] Backport patches of cpufreq features and kunpeng topology
+- ext4: fix e4b bitmap inconsistency reports
+- !20305 irqchip/gic-v3-its: Remove DevID Pool's restriction
+- !20256 Fix CVE-2025-39828
+- !20339  wifi: prevent A-MSDU attacks in mesh networks
+- wifi: prevent A-MSDU attacks in mesh networks
+- ksmbd: fix stream write failure
+- ksmbd: prevent out-of-bounds stream writes by validating *pos
+- xfs: do not propagate ENODATA disk errors into xattr code
+- net: hns3: check pf tc cfg when setting vf tc
+- net: hns3: support tc limit speed
+- net: hns3: the multi-tcs VF can be configured only when the interface is down
+- irqchip/gic-v3-its: Remove DevID Pool's restriction
+- atm: atmtcp: Prevent arbitrary write in atmtcp_recv_control().
+- perf iostat: Fix Segmentation fault from NULL 'struct perf_counts_values *'
+- perf: Update .gitignore file
+- perf stat: Enable iostat mode for x86 platforms
+- perf stat: Helper functions for PCIe root ports list in iostat mode
+- perf: Fix tt_core mismatch over PG CPU
+- perf iostat: Use system-wide mode if the target cpu_list is unspecified
+- perf arm_spe: Correct memory level for remote access
+- Documentation: hisi-pmu: Add introduction to HiSilicon V3 PMU
+- Documentation: hisi-pmu: Fix of minor format error
+- drivers/perf: hisi: Add support for L3C PMU v3
+- ACPI: CPPC: Limit perf ctrs in PCC check only to online CPUs
+- arm64: topology: Setup amu fie when cpu hotplugging
+- topology: Set capacity_freq_ref in all cases
+- arm64/amu: Use capacity_ref_freq() to set AMU ratio
+- cpufreq/cppc: Set the frequency used for computing the capacity
+- cpufreq/cppc: Move and rename cppc_cpufreq_{perf_to_khz|khz_to_perf}()
+- energy_model: Use a fixed reference frequency
+- cpufreq/schedutil: Use a fixed reference frequency
+- cpufreq: Use the fixed and coherent frequency for scaling capacity
+- sched/topology: Add a new arch_scale_freq_ref() method
+- arch_topology: Introduce thermal pressure update function
+- riscv: export cpu/freq invariant to scheduler
+- cpufreq: CPPC: Fix wrong return value in cppc_get_cpu_power()
+- cpufreq: CPPC: Fix wrong return value in cppc_get_cpu_cost()
+- cpufreq: Allow drivers to advertise boost enabled
+- cpufreq: ACPI: Remove unused variables 'acpi_cpufreq_online' and 'ret'
+- openeuler_defconfig: Enable CONFIG_ACPI_CPPC_CPUFREQ_FIE
+- cpufreq: CPPC: Fix build error without CONFIG_ACPI_CPPC_CPUFREQ_FIE
+- cpufreq: CPPC: Fix unused-function warning
+- cpufreq: CPPC: Fix possible null-ptr-deref for cpufreq_cpu_get_raw()
+- cpufreq: CPPC: Fix possible null-ptr-deref for cppc_get_cpu_cost()
+- cpufreq: Initialize cpufreq-based invariance before subsys
+- cpufreq: ACPI: Mark boost policy as enabled when setting boost
+- cpufreq: ACPI: Only set boost MSRs on supported CPUs
+- cpufreq: ACPI: Defer setting boost MSRs
+- cpufreq: acpi: Remove acpi_cpufreq_cpu_ready()
+- cpufreq: Fix per-policy boost behavior on SoCs using cpufreq_boost_set_sw()
+- Documentation: power: Add description about new callback for EM registration
+- arch_topology: Avoid use-after-free for scale_freq_data
+- cpufreq: Exit governor when failed to start old governor
+- cpufreq: Move the check of cpufreq_driver->get into cpufreq_verify_current_freq()
+- cpufreq: Initialize cpufreq-based frequency-invariance later
+- cpufreq: Hold cpufreq_driver_lock when assigning cpufreq_driver->set_boost
+- cpufreq: Remove duplicate check in __cpufreq_offline()
+- cpufreq: Don't unregister cpufreq cooling on CPU hotplug
+- cpufreq: Remove the ->stop_cpu() driver callback
+- cpufreq: intel_pstate: Combine ->stop_cpu() and ->offline()
+- cpufreq: powernv: Migrate to ->exit() callback instead of ->stop_cpu()
+- docs/zh_CN: add cpu-freq cpu-drivers.rst translation
+- cpufreq: Contain scaling_cur_freq.attr in cpufreq_attrs
+- cpufreq: CPPC: Remove forward declaration of cppc_cpufreq_register_em()
+- cpufreq: CPPC: Do not return a value from populate_efficiency_class()
+- cpufreq: CPPC: Remove cpu_data_list
+- cpufreq: CPPC: Remove forward declaration of hisi_cppc_cpufreq_get_rate()
+- cpufreq: CPPC: Register EM based on efficiency class information
+- PM: EM: Change the order of arguments in the .active_power() callback
+- cpufreq: Add callback to register with energy model
+- PM: EM: Add .get_cost() callback
+- cpufreq: CPPC: Add per_cpu efficiency_class
+- cpufreq: remove useless INIT_LIST_HEAD()
+- ACPI: CPPC: Disable FIE if registers in PCC regions
+- ACPI: CPPC: Add emtpy stubs of functions for CONFIG_ACPI_CPPC_LIB unset
+- cpufreq: cppc: Fix invalid return value in hisi_cppc_cpufreq_get_rate()
+- cpufreq: cppc: Fix invalid return value in .get() callback
+- cppc_cpufreq: Fix possible null pointer dereference
+- cpufreq: CPPC: Fix error handling in cppc_scale_freq_workfn()
+- cpufreq: CPPC: Don't warn on failing to read perf counters on offline cpus
+- cpufreq: CPPC: Add support for frequency invariance
+- arch_topology: Export arch_freq_scale and helpers
+- cpufreq: CPPC: Pass structure instance by reference
+- cpufreq: CPPC: Fix potential memleak in cppc_cpufreq_cpu_init
+- cpufreq: CPPC: Migrate to ->exit() callback instead of ->stop_cpu()
+- cppc_cpufreq: replace per-cpu data array with a list
+- cppc_cpufreq: expose information on frequency domains
+- cppc_cpufreq: clarify support for coordination types
+- arch_topology: Allow multiple entities to provide sched_freq_tick() callback
+- sched/topology,schedutil: Wrap sched domains rebuild
+- arch_topology: Rename freq_scale as arch_freq_scale
+- arm64: topology: Drop the useless update to per-cpu cycles
+- arm64: topology: Make AMUs work with modular cpufreq drivers
+- arm64: topology: Reorder init_amu_fie() a bit
+- arm64: topology: Avoid the have_policy check
+- cpufreq: governor: Fix negative 'idle_time' handling in dbs_update()
+- cpufreq: prevent NULL dereference in cpufreq_online()
+- cpufreq: CPPC: Fix wrong max_freq in policy initialization
+- cppc_cpufreq: simplify use of performance capabilities
+- cpufreq: Introduce a more generic way to set default per-policy boost flag
+- cpufreq: Fix re-boost issue after hotplugging a CPU
+- cpufreq: Support per-policy performance boost
+- ntfs: set dummy blocksize to read boot_block when mounting
+- leapraid: supports LeapRaid controller
+- perf mem: Count L2 HITM for c2c statistic
+- perf mem: Add statistics for peer snooping
+- perf arm-spe: Add support for SPE Data Source packet on HiSilicon HIP12
+- tools headers UAPI: Sync include/uapi/linux/perf_event.h header with the kernel
+- perf arm-spe: augment the data source type with neoverse_spe list
+- tools arm64: Import cputype.h
+- arm64: cputype: Add cputype definition for HIP12
+- drivers/perf: hisi: Add events and rename event "cycle" for pa_pmu
+- drivers/perf: hisi: Fixes the incorrect bitmask limit for the CPA event sysfs interface
+- drivers/perf: hisi: Add cacheable option for L3C PMU
+- perf: Remove unstable events for uncore L3C PMU
+- drivers/perf: hisi: Clarifying event names and fix event ID for pa_pmu
+- perf iostat: hisi: Fix port range retrival
+- drivers/perf: hisi: Add support for L3C PMU v3
+- drivers/perf: hisi: Refactor the event configuration of L3C PMU
+- drivers/perf: hisi: Extend the field of tt_core
+- drivers/perf: hisi: Extract the event filter check of L3C PMU
+- drivers/perf: hisi: Simplify the probe process of each L3C PMU version
+- drivers/perf: hisi: Export hisi_uncore_pmu_isr()
+- drivers/perf: hisi: Relax the event ID check in the framework
+- drivers/perf: hisi: Add support for HiSilicon MN PMU driver
+- drivers/perf: hisi: Add support for HiSilicon NoC PMU
+- drivers/perf: hisi: Support PMUs with no interrupt
+- drivers/perf: hisi: Relax the event number check of v2 PMUs
+- drivers/perf: hisi: Add support for HiSilicon SLLC v3 PMU driver
+- drivers/perf: hisi: Use ACPI driver_data to retrieve SLLC PMU information
+- drivers/perf: hisi: Add support for HiSilicon DDRC v3 PMU driver
+- drivers/perf: hisi: Simplify the probe process for each DDRC version
+- drivers/perf: hisi: Delete redundant blank line of DDRC PMU
+- drivers/perf: hisi: Fix incorrect variable name "hha_pmu" in DDRC PMU driver
+- drivers/perf: hisi: Export associated CPUs of each PMU through sysfs
+- drivers/perf: hisi: Provide a generic implementation of cpumask/identifier
+- drivers/perf: convert sysfs snprintf family to sysfs_emit
+- perf: hisi: Constify static struct attribute_group
+- perf/hisi: Constify static attribute_group structs
+- drivers/perf: hisi: Add a common function to retrieve topology from firmware
+- drivers/perf: hisi: Extract topology information to a separate structure
+- drivers/perf: hisi: Refactor the detection of associated CPUs
+- drivers/perf: hisi: Migrate to one online CPU if no associated one online
+- drivers/perf: hisi: Don't update the associated_cpus on CPU offline
+- drivers/perf: hisi: Define a symbol namespace for HiSilicon Uncore PMUs
+- perf stat: Enable iostat mode for HiSilicon PCIe PMU
+- perf stat: Add struct perf_stat_aggr to perf_stat_evsel
+- perf stat: Display iostat headers correctly
+- perf stat: Don't display metric header for non-leader uncore events
+- perf stat: Basic support for iostat in perf
+- perf arm-spe: Refactor arm-spe to support operation packet type
+- perf arm-spe: Use SPE data source for neoverse cores
+- perf arm-spe: Don't set data source if it's not a memory operation
+- perf tools: Sync addition of PERF_MEM_SNOOPX_PEER
+- tools: arm64: Import sysreg.h
+- smb3: fix for slab out of bounds on mount to ksmbd
+- watchdog/perf: adapt the watchdog_perf interface for async model
+- watchdog/perf: add a weak function for an arch to detect if perf can use NMIs
+- irqchip/gic-v3: Fix a system stall when using pseudo NMI with CONFIG_ARM64_NMI closed
+- irqchip/gic-v3: Fix hard LOCKUP caused by NMI being masked
+- irqchip/gic-v3: Implement FEAT_GICv3_NMI support
+- arm64/nmi: Add Kconfig for NMI
+- arm64/nmi: Add handling of superpriority interrupts as NMIs
+- arm64/irq: Document handling of FEAT_NMI in irqflags.h
+- arm64/entry: Don't call preempt_schedule_irq() with NMIs masked
+- arm64/nmi: Manage masking for superpriority interrupts along with DAIF
+- nvme-fc: use lock accessing port_state and rport state
+- KVM: arm64: Hide FEAT_NMI from guests
+- arm64/cpufeature: Detect PE support for FEAT_NMI
+- arm64/hyp-stub: Enable access to ALLINT
+- arm64/asm: Introduce assembly macros for managing ALLINT
+- arm64/sysreg: Add definitions for immediate versions of MSR ALLINT
+- arm64/booting: Document boot requirements for FEAT_NMI
+- irqchip/gic-v3: Fix priority mask handling
+- irqchip/gic-v3: Refactor ISB + EOIR at ack time
+- irqchip/gicv3-its: Add workaround for HIP09/HIP10/HIP10C/HIP12 erratum 162100803/162200807/162400807/165010802
+- soc cache: Add framework driver for HiSilicon SoC cache
+
 * Wed Jan 28 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-299.0.0.201
 - !19047 [OLK-5.10] Fix CVE-2025-39839
 - !18614 [OLK-5.10] Fix CVE-2025-39737

@@ -40,9 +40,9 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 
 %global upstream_version    6.6
 %global upstream_sublevel   0
-%global devel_release       137
+%global devel_release       138
 %global maintenance_release .0.0
-%global pkg_release         .118
+%global pkg_release         .119
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1130,6 +1130,29 @@ fi
 %endif
 
 %changelog
+* Wed Feb 04 2026 Li Nan <linan122@huawei.com> - 6.6.0-138.0.0.119
+- !20588 [OLK-6.6] Revert "x86/csv: Enhance CMA memory usage reporting for CSV3"
+- Revert "x86/csv: Enhance CMA memory usage reporting for CSV3"
+- !20576  media: dvb-usb: dtv5100: fix out-of-bounds in dtv5100_i2c_msg()
+- !20575  RDMA/cm: Fix leaking the multicast GID table reference
+- !20580  RDMA/core: Check for the presence of LS_NLA_TYPE_DGID correctly
+- !20551  Fix CVE-2025-68785
+- !20478  f2fs: fix to avoid potential deadlock
+- !20501 [OLK-6.6] backport important bugfix for bnxt driver from upstream linux-6.6.y
+- !20520 Fix CVE-2026-23038
+- !20424  net: usb: qmi_wwan: initialize MAC header offset in qmimux_rx_fixup
+- !20425  mlx5: Fix default values in create CQ
+- RDMA/core: Check for the presence of LS_NLA_TYPE_DGID correctly
+- media: dvb-usb: dtv5100: fix out-of-bounds in dtv5100_i2c_msg()
+- RDMA/cm: Fix leaking the multicast GID table reference
+- net: openvswitch: fix middle attribute validation in push_nsh() action
+- net: openvswitch: remove never-working support for setting nsh fields
+- pnfs/flexfiles: Fix memory leak in nfs4_ff_alloc_deviceid_node()
+- bnxt_en: Fix potential data corruption with HW GRO/LRO
+- f2fs: fix to avoid potential deadlock
+- mlx5: Fix default values in create CQ
+- net: usb: qmi_wwan: initialize MAC header offset in qmimux_rx_fixup
+
 * Wed Feb 04 2026 Li Nan <linan122@huawei.com> - 6.6.0-137.0.0.118
 - !20552 ub: udma: fix some code issues.
 - !20313 Fix CVE-2025-40220

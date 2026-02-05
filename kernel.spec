@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       138
 %global maintenance_release .0.0
-%global pkg_release         .120
+%global pkg_release         .121
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1136,6 +1136,9 @@ fi
 %endif
 
 %changelog
+* Thu Feb 05 2026 Mingzheng Xing <xingmingzheng@iscas.ac.cn> - 6.6.0-138.0.0.121
+- riscv: perf vendor events: fix lrw core PMU event mapping
+
 * Wed Feb 04 2026 Mingzheng Xing <xingmingzheng@iscas.ac.cn> - 6.6.0-138.0.0.120
 - riscv kernel upgrade to 6.6.0-138.0.0
 - Fixed system hang when boot systemd on spacemit k3

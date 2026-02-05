@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       138
 %global maintenance_release .0.0
-%global pkg_release         .119
+%global pkg_release         .120
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1136,6 +1136,10 @@ fi
 %endif
 
 %changelog
+* Wed Feb 04 2026 Mingzheng Xing <xingmingzheng@iscas.ac.cn> - 6.6.0-138.0.0.120
+- riscv kernel upgrade to 6.6.0-138.0.0
+- Fixed system hang when boot systemd on spacemit k3
+
 * Wed Feb 04 2026 Li Nan <linan122@huawei.com> - 6.6.0-138.0.0.119
 - !20588 [OLK-6.6] Revert "x86/csv: Enhance CMA memory usage reporting for CSV3"
 - Revert "x86/csv: Enhance CMA memory usage reporting for CSV3"

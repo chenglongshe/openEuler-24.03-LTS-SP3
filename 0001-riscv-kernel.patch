@@ -1,6 +1,6 @@
-From bf1969008ea084a40ebf13fd252b21af48d8abcc Mon Sep 17 00:00:00 2001
+From 421461224fb330f2c06b1794a9278e3ce0678d96 Mon Sep 17 00:00:00 2001
 From: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
-Date: Tue, 3 Feb 2026 01:28:06 +0800
+Date: Wed, 4 Feb 2026 22:31:47 +0800
 Subject: [PATCH] riscv kernel
 
 Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
@@ -1605,7 +1605,6 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  drivers/watchdog/Makefile                     |     1 +
  drivers/watchdog/dw_wdt.c                     |    13 +-
  drivers/watchdog/th1520_wdt.c                 |   393 +
- fs/proc/task_mmu.c                            |    14 +-
  include/acpi/acpi_bus.h                       |    40 +-
  include/acpi/actbl1.h                         |     3 +-
  include/acpi/actbl2.h                         |    83 +
@@ -1655,7 +1654,7 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  include/linux/kvm_host.h                      |     7 +-
  include/linux/mfd/spacemit_p1.h               |   250 +
  include/linux/mlx4/device.h                   |     2 +-
- include/linux/mm.h                            |    21 +-
+ include/linux/mm.h                            |    16 +
  include/linux/msi.h                           |    34 +-
  include/linux/pci-ecam.h                      |     1 +
  include/linux/perf/riscv_pmu.h                |     3 +
@@ -1770,7 +1769,7 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  .../selftests/riscv/sse/run_sse_test.sh       |    44 +
  .../selftests/riscv/vector/vstate_prctl.c     |    10 +-
  virt/kvm/eventfd.c                            |    12 +-
- 1765 files changed, 630608 insertions(+), 4284 deletions(-)
+ 1764 files changed, 630601 insertions(+), 4272 deletions(-)
  rename Documentation/{ => arch}/riscv/acpi.rst (100%)
  rename Documentation/{ => arch}/riscv/boot-image-header.rst (100%)
  rename Documentation/{ => arch}/riscv/boot.rst (100%)
@@ -6326,7 +6325,7 @@ index a1ee99c4786e..0f5acfb1012e 100644
 -   ../../../riscv/patch-acceptance
 +   ../../../arch/riscv/patch-acceptance
 diff --git a/MAINTAINERS b/MAINTAINERS
-index e6199cc299b1..dd554863f372 100644
+index 0b065276d8ba..7655dac7d1e9 100644
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
 @@ -336,6 +336,7 @@ L:	linux-acpi@vger.kernel.org
@@ -6337,7 +6336,7 @@ index e6199cc299b1..dd554863f372 100644
  
  ACPI PCC(Platform Communication Channel) MAILBOX DRIVER
  M:	Sudeep Holla <sudeep.holla@arm.com>
-@@ -12547,6 +12548,18 @@ S:	Maintained
+@@ -12550,6 +12551,18 @@ S:	Maintained
  F:	Documentation/devicetree/bindings/thermal/loongson,ls2k-thermal.yaml
  F:	drivers/thermal/loongson2_thermal.c
  
@@ -6356,7 +6355,7 @@ index e6199cc299b1..dd554863f372 100644
  LSILOGIC MPT FUSION DRIVERS (FC/SAS/SPI)
  M:	Sathya Prakash <sathya.prakash@broadcom.com>
  M:	Sreekanth Reddy <sreekanth.reddy@broadcom.com>
-@@ -12640,6 +12653,38 @@ S:	Supported
+@@ -12643,6 +12656,38 @@ S:	Supported
  F:	drivers/net/pcs/pcs-lynx.c
  F:	include/linux/pcs-lynx.h
  
@@ -6395,7 +6394,7 @@ index e6199cc299b1..dd554863f372 100644
  M68K ARCHITECTURE
  M:	Geert Uytterhoeven <geert@linux-m68k.org>
  L:	linux-m68k@lists.linux-m68k.org
-@@ -13834,7 +13879,9 @@ M:	Mathieu Desnoyers <mathieu.desnoyers@efficios.com>
+@@ -13837,7 +13882,9 @@ M:	Mathieu Desnoyers <mathieu.desnoyers@efficios.com>
  M:	"Paul E. McKenney" <paulmck@kernel.org>
  L:	linux-kernel@vger.kernel.org
  S:	Supported
@@ -6405,7 +6404,7 @@ index e6199cc299b1..dd554863f372 100644
  F:	include/uapi/linux/membarrier.h
  F:	kernel/sched/membarrier.c
  
-@@ -18583,6 +18630,20 @@ S:	Maintained
+@@ -18586,6 +18633,20 @@ S:	Maintained
  F:	drivers/mtd/nand/raw/r852.c
  F:	drivers/mtd/nand/raw/r852.h
  
@@ -6426,7 +6425,7 @@ index e6199cc299b1..dd554863f372 100644
  RISC-V ARCHITECTURE
  M:	Paul Walmsley <paul.walmsley@sifive.com>
  M:	Palmer Dabbelt <palmer@dabbelt.com>
-@@ -18591,12 +18652,28 @@ L:	linux-riscv@lists.infradead.org
+@@ -18594,12 +18655,28 @@ L:	linux-riscv@lists.infradead.org
  S:	Supported
  Q:	https://patchwork.kernel.org/project/linux-riscv/list/
  C:	irc://irc.libera.chat/riscv
@@ -6456,7 +6455,7 @@ index e6199cc299b1..dd554863f372 100644
  RISC-V MICROCHIP FPGA SUPPORT
  M:	Conor Dooley <conor.dooley@microchip.com>
  M:	Daire McNamara <daire.mcnamara@microchip.com>
-@@ -18647,6 +18724,14 @@ F:	drivers/perf/riscv_pmu.c
+@@ -18650,6 +18727,14 @@ F:	drivers/perf/riscv_pmu.c
  F:	drivers/perf/riscv_pmu_legacy.c
  F:	drivers/perf/riscv_pmu_sbi.c
  
@@ -6471,7 +6470,7 @@ index e6199cc299b1..dd554863f372 100644
  RISC-V THEAD SoC SUPPORT
  M:	Jisheng Zhang <jszhang@kernel.org>
  M:	Guo Ren <guoren@kernel.org>
-@@ -18654,6 +18739,8 @@ M:	Fu Wei <wefu@redhat.com>
+@@ -18657,6 +18742,8 @@ M:	Fu Wei <wefu@redhat.com>
  L:	linux-riscv@lists.infradead.org
  S:	Maintained
  F:	arch/riscv/boot/dts/thead/
@@ -53229,10 +53228,10 @@ index a61c12c01270..e9ae0eac6bf9 100644
  		setup_initrd(params, initrd_load_addr, initrd_len);
  	}
 diff --git a/arch/x86/kvm/x86.c b/arch/x86/kvm/x86.c
-index 2139f728aecc..3b6fb233ded7 100644
+index ec0e97ee0f86..da8b5cf47383 100644
 --- a/arch/x86/kvm/x86.c
 +++ b/arch/x86/kvm/x86.c
-@@ -13494,10 +13494,12 @@ void kvm_arch_irq_bypass_del_producer(struct irq_bypass_consumer *cons,
+@@ -13524,10 +13524,12 @@ void kvm_arch_irq_bypass_del_producer(struct irq_bypass_consumer *cons,
  	kvm_arch_end_assignment(irqfd->kvm);
  }
  
@@ -56349,7 +56348,7 @@ index 76bfcba25003..b66dac644eae 100644
  		if (ret)
  			arch_teardown_dma_ops(dev);
 diff --git a/drivers/bus/fsl-mc/fsl-mc-bus.c b/drivers/bus/fsl-mc/fsl-mc-bus.c
-index b405ee330af1..076de4f64c8a 100644
+index 350e7b24ee2b..05cf082878a0 100644
 --- a/drivers/bus/fsl-mc/fsl-mc-bus.c
 +++ b/drivers/bus/fsl-mc/fsl-mc-bus.c
 @@ -153,7 +153,8 @@ static int fsl_mc_dma_configure(struct device *dev)
@@ -60389,7 +60388,7 @@ index 000000000000..038139a1f8f5
 +MODULE_LICENSE("GPL");
 diff --git a/drivers/clk/spacemit/ccu-k3.c b/drivers/clk/spacemit/ccu-k3.c
 new file mode 100644
-index 000000000000..5fc73928eed1
+index 000000000000..cfd840e67955
 --- /dev/null
 +++ b/drivers/clk/spacemit/ccu-k3.c
 @@ -0,0 +1,2227 @@
@@ -61378,7 +61377,7 @@ index 000000000000..5fc73928eed1
 +	CCU_PARENT_HW(pll1_d6_409p6),
 +};
 +CCU_MUX_DIV_GATE_FC_DEFINE(rcpu_clk, rcpu_clk_parents, APMU_RCPU_CLK_RES_CTRL,
-+			   4, 3, BIT(15), 7, 3, BIT(12), 0);
++			   4, 3, BIT(15), 7, 3, BIT(12), CLK_IS_CRITICAL);
 +
 +static const struct clk_parent_data dsi4ln2_dsi_esc_parents[] = {
 +	CCU_PARENT_HW(pll1_d48_51p2_ap),
@@ -61540,7 +61539,7 @@ index 000000000000..5fc73928eed1
 +/* APMU clocks end */
 +
 +/* DCIU clocks start */
-+CCU_GATE_DEFINE(hdma_clk, CCU_PARENT_HW(axi_clk), DCIU_DMASYS_CLK_EN, BIT(0), 0);
++CCU_GATE_DEFINE(hdma_clk, CCU_PARENT_HW(axi_clk), DCIU_DMASYS_CLK_EN, BIT(0), CLK_IS_CRITICAL);
 +CCU_GATE_DEFINE(dma350_clk, CCU_PARENT_HW(axi_clk), DCIU_DMASYS_SDMA_CLK_EN, BIT(0), 0);
 +CCU_GATE_DEFINE(c2_tcm_pipe_clk, CCU_PARENT_HW(axi_clk), DCIU_C2_TCM_PIPE_CLK, BIT(0), 0);
 +CCU_GATE_DEFINE(c3_tcm_pipe_clk, CCU_PARENT_HW(axi_clk), DCIU_C3_TCM_PIPE_CLK, BIT(0), 0);
@@ -391531,7 +391530,7 @@ index 000000000000..913746dc5387
 +
 +MODULE_LICENSE("GPL v2");
 diff --git a/drivers/i2c/busses/Kconfig b/drivers/i2c/busses/Kconfig
-index b9c71741165b..2acaeb506236 100644
+index f4082a3477f6..a39b9d212431 100644
 --- a/drivers/i2c/busses/Kconfig
 +++ b/drivers/i2c/busses/Kconfig
 @@ -303,6 +303,14 @@ config I2C_SIS96X
@@ -401874,7 +401873,7 @@ index 34db37fd9675..04048f64a2c0 100644
  	return iommu_fwspec_add_ids(dev, args->args, 1);
  }
 diff --git a/drivers/irqchip/Kconfig b/drivers/irqchip/Kconfig
-index a15fbf9fa85f..a14c244dd769 100644
+index bb892bbfbf86..ac30f7f60116 100644
 --- a/drivers/irqchip/Kconfig
 +++ b/drivers/irqchip/Kconfig
 @@ -461,6 +461,14 @@ config LS_SCFG_MSI
@@ -401892,7 +401891,7 @@ index a15fbf9fa85f..a14c244dd769 100644
  config STM32_EXTI
  	bool
  	select IRQ_DOMAIN
-@@ -609,12 +617,49 @@ config RISCV_INTC
+@@ -610,12 +618,49 @@ config RISCV_INTC
  	depends on RISCV
  	select IRQ_DOMAIN_HIERARCHY
  
@@ -506474,7 +506473,7 @@ index ad82feff0405..039c491709e5 100644
  	.chip		= &vmd_msi_controller,
  };
 diff --git a/drivers/pci/msi/msi.c b/drivers/pci/msi/msi.c
-index 930ba5a9d7e1..f48fd1a9282b 100644
+index 79b90b039050..1fb802d7df27 100644
 --- a/drivers/pci/msi/msi.c
 +++ b/drivers/pci/msi/msi.c
 @@ -9,6 +9,7 @@
@@ -506520,7 +506519,7 @@ index 930ba5a9d7e1..f48fd1a9282b 100644
  int pci_msi_enable = 1;
  int pci_msi_ignore_mask;
  
-@@ -840,10 +869,41 @@ static bool pci_msix_validate_entries(struct pci_dev *dev, struct msix_entry *en
+@@ -845,10 +874,41 @@ static bool pci_msix_validate_entries(struct pci_dev *dev, struct msix_entry *en
  	return true;
  }
  
@@ -506562,7 +506561,7 @@ index 930ba5a9d7e1..f48fd1a9282b 100644
  
  #ifdef CONFIG_LOONGARCH
  	if (!disable_pci_irq_limit) {
-@@ -853,7 +913,6 @@ int __pci_enable_msix_range(struct pci_dev *dev, struct msix_entry *entries, int
+@@ -858,7 +918,6 @@ int __pci_enable_msix_range(struct pci_dev *dev, struct msix_entry *entries, int
  		}
  	}
  #endif
@@ -638686,48 +638685,6 @@ index 000000000000..80cb0b1e3d64
 +MODULE_AUTHOR("Wei.Liu <lw312886@linux.alibaba.com>");
 +MODULE_DESCRIPTION("PMIC Watchdog Driver for TH1520");
 +MODULE_LICENSE("GPL");
-diff --git a/fs/proc/task_mmu.c b/fs/proc/task_mmu.c
-index fa1678a431a5..411c36224ae8 100644
---- a/fs/proc/task_mmu.c
-+++ b/fs/proc/task_mmu.c
-@@ -33,9 +33,9 @@ void task_mem(struct seq_file *m, struct mm_struct *mm)
- 	unsigned long text, lib, swap, anon, file, shmem;
- 	unsigned long hiwater_vm, total_vm, hiwater_rss, total_rss;
- 
--	anon = get_mm_counter_sum(mm, MM_ANONPAGES);
--	file = get_mm_counter_sum(mm, MM_FILEPAGES);
--	shmem = get_mm_counter_sum(mm, MM_SHMEMPAGES);
-+	anon = get_mm_counter(mm, MM_ANONPAGES);
-+	file = get_mm_counter(mm, MM_FILEPAGES);
-+	shmem = get_mm_counter(mm, MM_SHMEMPAGES);
- 
- 	/*
- 	 * Note: to minimize their overhead, mm maintains hiwater_vm and
-@@ -56,7 +56,7 @@ void task_mem(struct seq_file *m, struct mm_struct *mm)
- 	text = min(text, mm->exec_vm << PAGE_SHIFT);
- 	lib = (mm->exec_vm << PAGE_SHIFT) - text;
- 
--	swap = get_mm_counter_sum(mm, MM_SWAPENTS);
-+	swap = get_mm_counter(mm, MM_SWAPENTS);
- 	SEQ_PUT_DEC("VmPeak:\t", hiwater_vm);
- 	SEQ_PUT_DEC(" kB\nVmSize:\t", total_vm);
- 	SEQ_PUT_DEC(" kB\nVmLck:\t", mm->locked_vm);
-@@ -90,12 +90,12 @@ unsigned long task_statm(struct mm_struct *mm,
- 			 unsigned long *shared, unsigned long *text,
- 			 unsigned long *data, unsigned long *resident)
- {
--	*shared = get_mm_counter_sum(mm, MM_FILEPAGES) +
--			get_mm_counter_sum(mm, MM_SHMEMPAGES);
-+	*shared = get_mm_counter(mm, MM_FILEPAGES) +
-+			get_mm_counter(mm, MM_SHMEMPAGES);
- 	*text = (PAGE_ALIGN(mm->end_code) - (mm->start_code & PAGE_MASK))
- 								>> PAGE_SHIFT;
- 	*data = mm->data_vm + mm->stack_vm;
--	*resident = *shared + get_mm_counter_sum(mm, MM_ANONPAGES);
-+	*resident = *shared + get_mm_counter(mm, MM_ANONPAGES);
- 	return mm->total_vm;
- }
- 
 diff --git a/include/acpi/acpi_bus.h b/include/acpi/acpi_bus.h
 index 7c49c8a35005..b4124f0a08dc 100644
 --- a/include/acpi/acpi_bus.h
@@ -642482,7 +642439,7 @@ index 000000000000..b88ae8727c29
 +
 +#endif
 diff --git a/include/linux/iommu.h b/include/linux/iommu.h
-index ceecbc5ba759..92fad1986b58 100644
+index 974c3b94365f..43b5cddb57b6 100644
 --- a/include/linux/iommu.h
 +++ b/include/linux/iommu.h
 @@ -747,7 +747,7 @@ struct iommu_ops {
@@ -643215,22 +643172,10 @@ index 86f0f2a25a3d..3ba5d77221fd 100644
  #define MLX4_IS_LEGACY_EQ_MODE(dev_cap) ((dev_cap).num_comp_vectors < \
  					 (dev_cap).num_ports * MIN_MSIX_P_PORT)
 diff --git a/include/linux/mm.h b/include/linux/mm.h
-index 585197c9c2fc..a55100cc58f4 100644
+index 8ade65d07fb1..0fb97ffbcae2 100644
 --- a/include/linux/mm.h
 +++ b/include/linux/mm.h
-@@ -2653,11 +2653,6 @@ static inline unsigned long get_mm_counter(struct mm_struct *mm, int member)
- 	return percpu_counter_atomic_read(fbc);
- }
- 
--static inline unsigned long get_mm_counter_sum(struct mm_struct *mm, int member)
--{
--	return percpu_counter_sum_positive(&mm->rss_stat[member]);
--}
--
- void mm_trace_rss_stat(struct mm_struct *mm, int member);
- 
- static inline void add_mm_counter(struct mm_struct *mm, int member, long value)
-@@ -3226,6 +3221,22 @@ static inline spinlock_t *pud_lock(struct mm_struct *mm, pud_t *pud)
+@@ -3257,6 +3257,22 @@ static inline spinlock_t *pud_lock(struct mm_struct *mm, pud_t *pud)
  	return ptl;
  }
  
@@ -645109,10 +645054,10 @@ index 7be1971d8f87..f9438e7187e8 100644
  		/*
  		 * This thread may hit another WARN() in the panic path.
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index d9afdd7e588e..f71c3ab176e5 100644
+index bf8022acd6ad..ff5760b5bd7b 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -6691,7 +6691,9 @@ static void __sched notrace __schedule(unsigned int sched_mode)
+@@ -6690,7 +6690,9 @@ static void __sched notrace __schedule(unsigned int sched_mode)
  	 *     if (signal_pending_state())	    if (p->state & @state)
  	 *
  	 * Also, the membarrier system call requires a full memory barrier
@@ -645123,7 +645068,7 @@ index d9afdd7e588e..f71c3ab176e5 100644
  	 */
  	rq_lock(rq, &rf);
  	smp_mb__after_spinlock();
-@@ -6769,6 +6771,13 @@ static void __sched notrace __schedule(unsigned int sched_mode)
+@@ -6768,6 +6770,13 @@ static void __sched notrace __schedule(unsigned int sched_mode)
  		 *   architectures where spin_unlock is a full barrier,
  		 * - switch_to() for arm64 (weakly-ordered, spin_unlock
  		 *   is a RELEASE barrier),

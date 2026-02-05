@@ -1,6 +1,6 @@
-From 421461224fb330f2c06b1794a9278e3ce0678d96 Mon Sep 17 00:00:00 2001
+From eb252f699846e6d39aa92dca522b23f188aff836 Mon Sep 17 00:00:00 2001
 From: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
-Date: Wed, 4 Feb 2026 22:31:47 +0800
+Date: Thu, 5 Feb 2026 14:30:56 +0800
 Subject: [PATCH] riscv kernel
 
 Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
@@ -1727,10 +1727,10 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  tools/perf/arch/riscv/util/Build              |     1 +
  tools/perf/arch/riscv/util/kvm-stat.c         |    78 +
  .../arch/riscv/util/riscv_exception_types.h   |    35 +
- .../arch/riscv/lrw/lrw-core/branch.json       |    77 +
+ .../arch/riscv/lrw/lrw-core/branch.json       |    62 +
  .../arch/riscv/lrw/lrw-core/exception.json    |   102 +
  .../arch/riscv/lrw/lrw-core/firmware.json     |    68 +
- .../arch/riscv/lrw/lrw-core/general_cpu.json  |    12 +
+ .../arch/riscv/lrw/lrw-core/general_cpu.json  |     7 +
  .../arch/riscv/lrw/lrw-core/general_inst.json |    57 +
  .../arch/riscv/lrw/lrw-core/l1dcache.json     |   197 +
  .../arch/riscv/lrw/lrw-core/l1icache.json     |    97 +
@@ -1769,7 +1769,7 @@ Signed-off-by: Mingzheng Xing <xingmingzheng@iscas.ac.cn>
  .../selftests/riscv/sse/run_sse_test.sh       |    44 +
  .../selftests/riscv/vector/vstate_prctl.c     |    10 +-
  virt/kvm/eventfd.c                            |    12 +-
- 1764 files changed, 630601 insertions(+), 4272 deletions(-)
+ 1764 files changed, 630581 insertions(+), 4272 deletions(-)
  rename Documentation/{ => arch}/riscv/acpi.rst (100%)
  rename Documentation/{ => arch}/riscv/boot-image-header.rst (100%)
  rename Documentation/{ => arch}/riscv/boot.rst (100%)
@@ -654325,10 +654325,10 @@ index 000000000000..c49b8fa5e847
 +#endif /* ARCH_PERF_RISCV_EXCEPTION_TYPES_H */
 diff --git a/tools/perf/pmu-events/arch/riscv/lrw/lrw-core/branch.json b/tools/perf/pmu-events/arch/riscv/lrw/lrw-core/branch.json
 new file mode 100644
-index 000000000000..53ab39430e1e
+index 000000000000..d35a9214d85f
 --- /dev/null
 +++ b/tools/perf/pmu-events/arch/riscv/lrw/lrw-core/branch.json
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,62 @@
 +[
 +    {
 +        "EventName": "BR_MIS_PRED",
@@ -654379,21 +654379,6 @@ index 000000000000..53ab39430e1e
 +        "EventName": "FETCH_FQ_EMPTY",
 +        "EventCode": "0x00020009",
 +        "BriefDescription": "Fetch queue empty"
-+    },
-+    {
-+        "EventName": "FETCH_MCACHE_INVALIDATE",
-+        "EventCode": "0x00040009",
-+        "BriefDescription": "Fetch mopcache invalidate"
-+    },
-+    {
-+        "EventName": "FETCH_MCACHE_ICACHE_SWITCH",
-+        "EventCode": "0x00080009",
-+        "BriefDescription": "Fetch mopcache instruction cache switch"
-+    },
-+    {
-+        "EventName": "FETCH_MCACHE_ICACHE_SWITCH_PENALTY",
-+        "EventCode": "0x00100009",
-+        "BriefDescription": "Fetch mopcache instruction cache switch penalty"
 +    },
 +    {
 +        "EventName": "BR_PRED_BTB_RGN_UPDATE_NREADY",
@@ -654590,16 +654575,11 @@ index 000000000000..7149caec4f80
 +]
 diff --git a/tools/perf/pmu-events/arch/riscv/lrw/lrw-core/general_cpu.json b/tools/perf/pmu-events/arch/riscv/lrw/lrw-core/general_cpu.json
 new file mode 100644
-index 000000000000..51b01e841bd2
+index 000000000000..df01332d6cc1
 --- /dev/null
 +++ b/tools/perf/pmu-events/arch/riscv/lrw/lrw-core/general_cpu.json
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,7 @@
 +[
-+    {
-+        "EventName": "CID_WRITE_RETIRED",
-+        "EventCode": "0x0000020b",
-+        "BriefDescription": "CONTEXTIDR register write"
-+    },
 +    {
 +        "EventName": "CPU_CYCLES",
 +        "EventCode": "0x0000040b",
@@ -655097,40 +655077,40 @@ index 000000000000..0751e31b1610
 \ No newline at end of file
 diff --git a/tools/perf/pmu-events/arch/riscv/lrw/lrw-core/l3cache.json b/tools/perf/pmu-events/arch/riscv/lrw/lrw-core/l3cache.json
 new file mode 100644
-index 000000000000..b8262dc4eb0a
+index 000000000000..a76e53da9296
 --- /dev/null
 +++ b/tools/perf/pmu-events/arch/riscv/lrw/lrw-core/l3cache.json
 @@ -0,0 +1,32 @@
 +[
 +    {
-+        "EventName": "L3_CACHE_ALLOCATE",
-+        "EventCode": "0x00000104",
-+        "BriefDescription": "Attributable L 3 data cache allocation without refill"
-+    },
-+    {
-+        "EventName": "L3_CACHE_REFILL",
-+        "EventCode": "0x00000204",
-+        "BriefDescription": "Attributable L3 unified cache refill"
-+    },
-+    {
-+        "EventName": "L3_CACHE",
-+        "EventCode": "0x00000404",
-+        "BriefDescription": "Attributable Level 3 unified cache access"
-+    },
-+    {
-+        "EventName": "LL_CACHE_RD",
-+        "EventCode": "0x00000804",
-+        "BriefDescription": "Last level cache access, read"
-+    },
-+    {
 +        "EventName": "LL_CACHE_MISS_RD",
-+        "EventCode": "0x00001004",
++        "EventCode": "0x00000104",
 +        "BriefDescription": "Last level cache miss, read"
 +    },
 +    {
++        "EventName": "LL_CACHE_RD",
++        "EventCode": "0x00000204",
++        "BriefDescription": "Last level cache access, read"
++    },
++    {
++        "EventName": "L3_CACHE_REFILL",
++        "EventCode": "0x00000404",
++        "BriefDescription": "Attributable L3 unified cache refill"
++    },
++    {
 +        "EventName": "L3_CACHE_RD",
-+        "EventCode": "0x00002004",
++        "EventCode": "0x00000804",
 +        "BriefDescription": "L3 cache read"
++    },
++    {
++        "EventName": "L3_CACHE_ALLOCATE",
++        "EventCode": "0x00001004",
++        "BriefDescription": "Attributable L3 data cache allocation without refill"
++    },
++    {
++        "EventName": "L3_CACHE",
++        "EventCode": "0x00002004",
++        "BriefDescription": "Attributable Level 3 unified cache access"
 +    }
 +]
 \ No newline at end of file

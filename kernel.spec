@@ -12,7 +12,7 @@
 
 %global KernelVer %{version}-%{release}.%{_target_cpu}
 
-%global hulkrelease 2602.1.0
+%global hulkrelease 2602.2.0
 
 %define with_patch 1
 
@@ -32,7 +32,7 @@
 
 Name:	 kernel
 Version: 4.19.90
-Release: %{hulkrelease}.0361
+Release: %{hulkrelease}.0362
 Summary: Linux Kernel
 License: GPLv2
 URL:	 http://www.kernel.org/
@@ -849,6 +849,21 @@ fi
 %endif
 
 %changelog
+
+* Wed Feb 11 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2602.2.0.0362
+- !20658  media: av7110: prevent underflow in write_ts_to_decoder()
+- !20577  CVE-2026-23003
+- media: av7110: prevent underflow in write_ts_to_decoder()
+- !20530 [Hygon][4.19][Bugfix]: Resolve FPU state corruption between atomic and non-atomic contexts
+- !20618  nohz_full stall
+- sched: Re-evaluate scheduling when migrating queued tasks out of throttled cgroups
+- sched/fair: Prevent unlimited runtime on throttled group
+- x86: Resolve FPU state corruption between atomic and non-atomic contexts
+- ip6_tunnel: use skb_vlan_inet_prepare() in __ip6_tnl_rcv()
+- geneve: Fix incorrect inner network header offset when innerprotoinherit is set
+- geneve: fix header validation in geneve[6]_xmit_skb
+- net: geneve: modify IP header check in geneve6_xmit_skb and geneve_xmit_skb
+- net: geneve: check skb is large enough for IPv4/IPv6 header
 
 * Wed Feb 04 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2602.1.0.0361
 - !20557  dm flakey: don't corrupt the zero page

@@ -9,9 +9,9 @@
 
 %global upstream_version    5.10
 %global upstream_sublevel   0
-%global devel_release       300
+%global devel_release       301
 %global maintenance_release .0.0
-%global pkg_release         .203
+%global pkg_release         .204
 
 %define with_debuginfo 1
 # Do not recompute the build-id of vmlinux in find-debuginfo.sh
@@ -927,6 +927,126 @@ fi
 %endif
 
 %changelog
+* Wed Feb 11 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-301.0.0.204
+- !20333 phytium-tpcm-sig-8-hadler-reg-s5000c
+- !20767  Revert hibmc patches to fix null-ptr-deref
+- Revert "!19950 【OLK-5.10】 Drivers GPU Patches from 6.6"
+- Revert "!20738 drm/hisilicon: Using the to_hibmc_drm_private to convert"
+- !20740 cpufeaure: fix the warning of ID_AA64PFR1_NMI_SHIFT
+- cpufeaure: fix the warning of ID_AA64PFR1_NMI_SHIFT
+- !20738 drm/hisilicon: Using the to_hibmc_drm_private to convert
+- drm/hisilicon: Using the to_hibmc_drm_private to convert
+- drm/hisilicon: Code refactoring for hibmc_drm_drv
+- !19010 [OLK-5.10] Drivers for Zhaoxin GMI SM3 & SM4 algorithm
+- !20666  CVE-2023-53712
+- !20673 Fix CVE-2025-39957
+- !20686  Bluetooth: Fix use-after-free in l2cap_sock_cleanup_listen()
+- !20687  i40e: Fix potential invalid access when MAC list is empty
+- !20692  ipv6: sr: Fix MAC comparison to be constant-time
+- !20699  sctp: linearize cloned gso packets in sctp_rcv
+- !20688  tcp_bpf: Call sk_msg_free() when tcp_bpf_send_verdict() fails to allocate psock->cork.
+- !20698  libceph: fix potential use-after-free in have_mon_and_osd_map()
+- !20697  tipc: Fix use-after-free in tipc_mon_reinit_self().
+- sctp: linearize cloned gso packets in sctp_rcv
+- libceph: fix potential use-after-free in have_mon_and_osd_map()
+- tipc: Fix use-after-free in tipc_mon_reinit_self().
+- ipv6: sr: Fix MAC comparison to be constant-time
+- tcp_bpf: Call sk_msg_free() when tcp_bpf_send_verdict() fails to allocate psock->cork.
+- i40e: Fix potential invalid access when MAC list is empty
+- Bluetooth: Fix use-after-free in l2cap_sock_cleanup_listen()
+- !20119 Add 950 KVM feature support
+- !20008 [OLK-5.10] Introduce the Ring Buffer mechanism to accelerate CSV virtual machine migration
+- !20638  ipv6: BUG() in pskb_expand_head() as part of calipso_skbuff_setattr()
+- !20637  net/sched: sch_qfq: do not free existing class in qfq_change_class()
+- !20636 v2  macvlan: fix possible UAF in macvlan_forward_source()
+- wifi: mac80211: increase scan_ies_len for S1G
+- !20566  crypto: lzo - Fix compression buffer overrun
+- KVM: arm64: PMU: Avoid inappropriate use of host's PMUVer
+- KVM: arm64: ipiv: Fix compilation warning
+- KVM: arm64: check if IPIV is enabled in BIOS
+- kvm: hisi: print error for IPIV
+- KVM: arm64: using kvm_vgic_global_state for ipiv
+- kvm: hisi: Don't allow to change mpidr in IPIv
+- kvm: hisi: make sure vcpu_id and vcpu_idx have same value in IPIv
+- KVM: arm64: fix live migration bug of IPIv
+- irqchip/gic: Add HiSilicon PV SGI support
+- KVM: arm64: Implement PV_SGI related calls
+- KVM: arm64: Document PV-sgi interface
+- KVM: arm64: Introduce ipiv enable ioctl
+- arm64/config: add config to control whether enable IPIV feature
+- kvm: hisi_virt: Fix compilation error due to missing ACPI configuration
+- kvm: hisi_virt: Probe and configure IPIV capacity on HIP12
+- kvm: arm64: Add interface KVM_CAP_ARM_IPIV_MODE
+- kvm: hisi_virt: Register ipiv exception interrupt
+- irqchip: gicv3-its: Set base address of vm table and targe ITS when vpe schedule and deschedule
+- kvm: arm64: avoid sending multi-SGIs in IPIV
+- kvm: hisi_virt: Allocate VM table and save vpeid in it
+- KVM: hisi_virt: tlbi: Fix wrong CPU aff3 conversion between MPIDR and SYS_LSUDVMBM_EL2
+- KVM: arm64: fix memory leak in TLBI
+- KVM: arm64: Add new HiSi CPU type to support DVMBM
+- kvm: hisi_virt: Update TLBI broadcast feature for hip12
+- kvm: hisi_virt: fix kernel panic when enable DVMBM in nVHE
+- ARM: 9317/1: kexec: Make smp stop calls asynchronous
+- !20654  scsi: qla4xxx: Prevent a potential error pointer dereference
+- !20653  bpf: drop unnecessary user-triggerable WARN_ONCE in verifierl log
+- !20655  mm/slub: avoid accessing metadata when pointer is invalid in object_err()
+- !20656  firmware: dmi-sysfs: Fix null-ptr-deref in dmi_sysfs_register_handle
+- !20274 [Hygon][5.10][Bugfix] Get correct CPU LLC ID in guest for Hygon processors
+- x86/cpu: Get CPU LLC ID from CPUID 0x8000001d in guest for Hygon processors
+- firmware: dmi-sysfs: Fix null-ptr-deref in dmi_sysfs_register_handle
+- mm/slub: avoid accessing metadata when pointer is invalid in object_err()
+- scsi: qla4xxx: Prevent a potential error pointer dereference
+- bpf: drop unnecessary user-triggerable WARN_ONCE in verifierl log
+- ipv6: BUG() in pskb_expand_head() as part of calipso_skbuff_setattr()
+- net/sched: sch_qfq: do not free existing class in qfq_change_class()
+- macvlan: fix possible UAF in macvlan_forward_source()
+- !20597  team: fix check for port enabled in team_queue_override_port_prio_changed()
+- !20593  CVE-2025-39744 fixup
+- !20465  SUNRPC: svcauth_gss: avoid NULL deref on zero length gss_token in gss_read_proxy_verf
+- !20178 v3  Fix CVE-2024-53179
+- team: fix check for port enabled in team_queue_override_port_prio_changed()
+- rcu: Fix racy re-initialization of irq_work causing hangs
+- rcu: Fix rcu_read_unlock() deadloop due to IRQ work
+- rcu: Use IRQ_WORK_INIT_HARD() to avoid rcu_read_unlock() hangs
+- !20523 [Hygon][5.10][Bugfix]: Resolve FPU state corruption between atomic and non-atomic contexts
+- !20428  wifi: mt76: do not run mt76u_status_worker if the device is not running
+- !20427  RDMA/bnxt_re: Prevent handling any completions after qp destroy
+- !20466  pptp: ensure minimal skb length in pptp_xmit()
+- !20426  net: usb: qmi_wwan: initialize MAC header offset in qmimux_rx_fixup
+- !20574  RDMA/cm: Fix leaking the multicast GID table reference
+- !20573  media: dvb-usb: dtv5100: fix out-of-bounds in dtv5100_i2c_msg()
+- !20565 Fix CVE-2023-53521
+- !20521 Fix CVE-2026-23038
+- RDMA/cm: Fix leaking the multicast GID table reference
+- media: dvb-usb: dtv5100: fix out-of-bounds in dtv5100_i2c_msg()
+- crypto: lzo - Fix compression buffer overrun
+- !20502 [OLK-5.10] backport important bugfix for bnxt driver from upstream linux-5.10.y
+- scsi: ses: Fix slab-out-of-bounds in ses_intf_remove()
+- eth: bnxt: move and rename reset helpers
+- x86: Resolve FPU state corruption between atomic and non-atomic contexts
+- pnfs/flexfiles: Fix memory leak in nfs4_ff_alloc_deviceid_node()
+- bnxt_en: Fix potential data corruption with HW GRO/LRO
+- pptp: ensure minimal skb length in pptp_xmit()
+- SUNRPC: svcauth_gss: avoid NULL deref on zero length gss_token in gss_read_proxy_verf
+- wifi: mt76: do not run mt76u_status_worker if the device is not running
+- RDMA/bnxt_re: Prevent handling any completions after qp destroy
+- net: usb: qmi_wwan: initialize MAC header offset in qmimux_rx_fixup
+- phytium: add tpcm sgi handler for s5000c
+- smb: client: fix use-after-free of signing key
+- cifs: missed ref-counting smb session in find
+- KVM: SVM: Add RECEIVE_UPDATE_DATA command helper to support KVM_CSV_COMMAND_BATCH
+- KVM: SVM: Add SEND_UPDATE_DATA command helper to support KVM_CSV_COMMAND_BATCH
+- KVM: SVM: Prepare memory pool to allocate buffers for KVM_CSV_COMMAND_BATCH
+- KVM: SVM: Add KVM_CSV_COMMAND_BATCH command for applying CSV RING_BUFFER mode
+- crypto: ccp: Add support for issue commands in CSV RING_BUFFER mode
+- crypto: ccp: Add support to switch to CSV RING_BUFFER mode
+- crypto: ccp: Add support for dequeue status in CSV RING_BUFFER mode
+- crypto: ccp: Add support for enqueue command pointers in CSV RING_BUFFER mode
+- crypto: ccp: Introduce init and free helpers to manage CSV RING_BUFFER queues
+- openeuler_defconfig: Enable CONFIG_CRYPTO_SM*_ZHAOXIN_GMI
+- crypto: Add support for Zhaoxin GMI SM4 Block Cipher Algorithm
+- crypto: Add support for Zhaoxin GMI SM3 Secure Hash algorithm
+
 * Wed Feb 04 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-300.0.0.203
 - !20464  rcu: Protect ->defer_qs_iw_pending from data race
 - !20318 net: hns3: check pf tc cfg when setting vf tc

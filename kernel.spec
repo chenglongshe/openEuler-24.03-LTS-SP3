@@ -9,9 +9,9 @@
 
 %global upstream_version    5.10
 %global upstream_sublevel   0
-%global devel_release       301
+%global devel_release       302
 %global maintenance_release .0.0
-%global pkg_release         .204
+%global pkg_release         .205
 
 %define with_debuginfo 1
 # Do not recompute the build-id of vmlinux in find-debuginfo.sh
@@ -927,6 +927,18 @@ fi
 %endif
 
 %changelog
+* Tue Feb 24 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-302.0.0.205
+- !20737  pNFS: Fix a deadlock when returning a delegation during open()
+- !20725  tracing: Add recursion protection in kernel stack trace recording
+- !20746 Fix CVE-2026-22990
+- !20671  arm64/fpsimd: signal: Allocate SSVE storage when restoring ZA
+- !20669  irqchip/gic-v3-its: Avoid truncating memory addresses
+- libceph: replace overzealous BUG_ON in osdmap_apply_incremental()
+- pNFS: Fix a deadlock when returning a delegation during open()
+- tracing: Add recursion protection in kernel stack trace recording
+- arm64/fpsimd: signal: Allocate SSVE storage when restoring ZA
+- irqchip/gic-v3-its: Avoid truncating memory addresses
+
 * Wed Feb 11 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-301.0.0.204
 - !20333 phytium-tpcm-sig-8-hadler-reg-s5000c
 - !20767  Revert hibmc patches to fix null-ptr-deref

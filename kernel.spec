@@ -40,9 +40,9 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 
 %global upstream_version    6.6
 %global upstream_sublevel   0
-%global devel_release       139
+%global devel_release       140
 %global maintenance_release .0.0
-%global pkg_release         .122
+%global pkg_release         .123
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1136,6 +1136,77 @@ fi
 %endif
 
 %changelog
+* Wed Feb 25 2026 Li Nan <linan122@huawei.com> - 6.6.0-140.0.0.123
+- !20820 ub/obmm: add sysfs interface for mempool statistics & bugfixes
+- ub/obmm: fix wrong pxm_numa parameter validation
+- ub/obmm: Remove unused parameters from obmm_addr_check.c
+- ub/obmm: Enhance mem_allocator_granu validation
+- ub/obmm: simplify allocator naming scheme
+- ub/obmm: fix allow_slow logic and optimize conti_alloc_memory
+- ub/obmm: add sysfs interface with fine-grained memory statistics
+- !20804  net: hv_netvsc: reject RSS hash key programming without RX indirection table
+- !20813  migrate: correct lock ordering for hugetlb file folios
+- !20812  libceph: make calc_target() set t->paused, not just clear it
+- !20719 drivers/ub/sentry: some bugfix
+- !20798 urma: log should not retrieve eid_idx from uctx
+- !20808 urma: support triple bonding device
+- urma: log should not retrieve eid_idx from uctx
+- migrate: correct lock ordering for hugetlb file folios
+- libceph: make calc_target() set t->paused, not just clear it
+- !20745 vfio platform VFIO support for hisi05a1 devices
+- urma: support triple bonding device
+- net: hv_netvsc: reject RSS hash key programming without RX indirection table
+- !20789  gic: Add hip09 support for HISILICON_ERRATUM_165010801
+- !20726  tracing: Add recursion protection in kernel stack trace recording
+- !20668  irqchip/gic-v3-its: Avoid truncating memory addresses
+- !20795 ub: udma: support query and set qos info.
+- !20791 Migration/urma:optimize performance in live migration.
+- ub: udma: Support for UE link establishment message.
+- Migration/urma: optimize performance in live migration.
+- !20787 ub: cdma: modify the method of assigning values to the structure
+- !20759 ubcore: hotfix route query for port eid on the same node.
+- ub: udma: support query and set qos info.
+- Revert "ub: ubase: Support for RC saved by queue granularity"
+- ubcore: hotfix route query for port eid on the same node.
+- !20676 urma: set/get sl
+- !20765 urma: bugfix of UAF and double free in ubcm
+- !20778 ub: ubase&unic: Fixes some bugfix in resetting and dfx ability
+- gic: Add hip09 support for HISILICON_ERRATUM_165010801
+- vfio/platform: Add CONFIG_VFIO_HISI05A1 to openeuler_defconfig and turn it on by default
+- vfio/platform: VFIO support for hisi05a1 devices
+- ub: cdma: modify the method of assigning values to the structure
+- urma: set/get sl
+- ub: ubase: support to query ub dl pkt stats and real-time peak bandwidth
+- ub: ubase: Support for RC saved by queue granularity
+- ub: ubase: Traverse mailbox AE events using interrupts and polling.
+- ub: ubase: Modify ubase ctrlq trace to distinguish between MUE and UE messages
+- net: unic: The function of dumping himac registers is added.
+- ub: ubase: Fix MAC is_pfc sync, optimize list ops and code style
+- ub: ubase: Retain the initial tm qset configuration and restore it
+- net: unic: Fixed an issue in the bond IP address notification and pause configuration when an exception occurs.
+- ub: ubase: Add a retransmission function to improve reliability.
+- net: unic: Increase the readability and reliability of loopback code
+- net: unic: Synchronize the code modify for ip management and deactivation
+- net: unic: Increase the readability and reliability of VLAN feature.
+- net: unic: Added unic DFX log information.
+- ub: ubase: Add and correct comments for some functions and data structures
+- net: unic: Notify MAMI when the bond port status changes
+- ub: ubase: Support for HIMAC reset during ELR reset and Optimize ELR reset
+- !20768 iommu/ummu-core: Fix separate page table compatibility
+- !20665 [OLK-6.6] Enhance CMA memory usage reporting for CSV3
+- !20764 net: hns3: fix double free issue for tx spare buffer
+- urma: bugfix of UAF and double free in ubcm
+- iommu/ummu-core: Fix separate page table compatibility
+- net: hns3: fix double free issue for tx spare buffer
+- drivers/ub/sentry: fix memory leak in sentry_msg_helper
+- drivers/ub/sentry: initialize some variables
+- drivers/ub/sentry: fix potential buffer overflow in convert_str_to_smh_msg()
+- drivers/ub/sentry: fix potential null pointer reference in sentry_uvb_comm
+- drivers/ub/sentry: add input parameter verification for exported symbols
+- tracing: Add recursion protection in kernel stack trace recording
+- x86/csv: Enhance CMA memory usage reporting for CSV3
+- irqchip/gic-v3-its: Avoid truncating memory addresses
+
 * Wed Feb 11 2026 Li Nan <linan122@huawei.com> - 6.6.0-139.0.0.122
 - !20727 v2  bpf: sockmap fixes
 - !20741  scsi: qla2xxx: Sanitize payload size to prevent member overflow

@@ -12,7 +12,7 @@
 
 %global KernelVer %{version}-%{release}.%{_target_cpu}
 
-%global hulkrelease 2602.2.0
+%global hulkrelease 2602.3.0
 
 %define with_patch 1
 
@@ -32,7 +32,7 @@
 
 Name:	 kernel
 Version: 4.19.90
-Release: %{hulkrelease}.0362
+Release: %{hulkrelease}.0363
 Summary: Linux Kernel
 License: GPLv2
 URL:	 http://www.kernel.org/
@@ -849,6 +849,12 @@ fi
 %endif
 
 %changelog
+
+* Thu Feb 26 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2602.3.0.0363
+- !20786  irqchip/gic-v3-its: Avoid truncating memory addresses
+- irqchip/gic-v3-its: Avoid truncating memory addresses
+- !20275 [Hygon][4.19][Bugfix] Get correct CPU LLC ID in guest for Hygon processors
+- x86/cpu: Get CPU LLC ID from CPUID 0x8000001d in guest for Hygon processors
 
 * Wed Feb 11 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2602.2.0.0362
 - !20658  media: av7110: prevent underflow in write_ts_to_decoder()

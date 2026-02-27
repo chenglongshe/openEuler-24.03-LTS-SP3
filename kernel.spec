@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   33
 %global devel_release       0
 %global maintenance_release .0.0
-%global pkg_release         .2
+%global pkg_release         .3
 
 %global openeuler_lts       0
 %global openeuler_major     0
@@ -77,7 +77,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %ifarch aarch64
 %define with_64kb  %{?_with_64kb: 1} %{?!_with_64kb: 0}
 %if %{with_64kb}
-%global package64kb -64kb
+%global package64kb -64k
 %endif
 %else
 %define with_64kb  0

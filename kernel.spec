@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       140
 %global maintenance_release .0.0
-%global pkg_release         .121
+%global pkg_release         .122
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -78,7 +78,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %ifarch aarch64
 %define with_64kb  %{?_with_64kb: 1} %{?!_with_64kb: 0}
 %if %{with_64kb}
-%global package64kb -64kb
+%global package64kb -64k
 %endif
 %else
 %define with_64kb  0
@@ -1130,6 +1130,9 @@ fi
 %endif
 
 %changelog
+*Sat Feb 28 2026 zhangqiumiao <zhangqiumiao1@h-partners.com> - 6.6.0-140.0.0.122
+- change the package name of 64KB page size kernel to kernel-64k
+
 * Wed Feb 25 2026 Li Nan <linan122@huawei.com> - 6.6.0-140.0.0.121
 - !20820 ub/obmm: add sysfs interface for mempool statistics & bugfixes
 - ub/obmm: fix wrong pxm_numa parameter validation

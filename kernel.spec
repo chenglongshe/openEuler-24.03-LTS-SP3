@@ -334,7 +334,7 @@ package or when debugging this package.\
 %endif
 
 %prep
-%setup -q -n kernel-%{version} -c
+%setup -q -n %{name}-%{version} -c
 
 %if 0%{?with_patch}
 tar -xjf %{SOURCE9998}
@@ -368,7 +368,7 @@ Applypatches()
     ) | sh
 }
 
-Applypatches series.conf %{_builddir}/kernel-%{version}/linux-%{KernelVer}
+Applypatches series.conf %{_builddir}/%{name}-%{version}/linux-%{KernelVer}
 %endif
 
 # riscv-kernel patch

@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       84
 %global maintenance_release .0.0
-%global pkg_release         .89
+%global pkg_release         .90
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -78,6 +78,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %ifarch aarch64
 %define with_64kb  %{?_with_64kb: 1} %{?!_with_64kb: 0}
 %if %{with_64kb}
+%global package64kb -64k
 %define with_kabichk 0
 %endif
 %else
@@ -87,7 +88,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 #default is enabled. You can disable it with --without option
 %define with_perf    %{?_without_perf: 0} %{?!_without_perf: 1}
 
-Name:	 kernel
+Name:	 kernel%{?package64kb}
 Version: %{upstream_version}.%{upstream_sublevel}
 Release: %{devel_release}%{?maintenance_release}%{?pkg_release}
 Summary: Linux Kernel
@@ -1087,6 +1088,9 @@ fi
 %endif
 
 %changelog
+*Sat Feb 28 2026 zhangqiumiao <zhangqiumiao1@h-partners.com> - 6.6.0-84.0.0.90
+- change the package name of 64KB page size kernel to kernel-64k
+
 * Tue Mar 25 2025 ZhangPeng <zhangpeng362@huawei.com> - 6.6.0-84.0.0.89
 - !15625 [openEuler-24.03-LTS][linux-6.6.y sync] Backport 6.6.75-6.6.76 LTS Patches
 - HID: hid-thrustmaster: fix stack-out-of-bounds read in usb_check_int_endpoints()

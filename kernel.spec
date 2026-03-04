@@ -9,9 +9,9 @@
 
 %global upstream_version    5.10
 %global upstream_sublevel   0
-%global devel_release       302
+%global devel_release       303
 %global maintenance_release .0.0
-%global pkg_release         .205
+%global pkg_release         .206
 
 %define with_debuginfo 1
 # Do not recompute the build-id of vmlinux in find-debuginfo.sh
@@ -927,6 +927,28 @@ fi
 %endif
 
 %changelog
+* Tue Mar 03 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-303.0.0.206
+- !20899 Fix CVE-2026-23216
+- !20885  nvmet-tcp: add bounds checks in nvmet_tcp_build_pdu_iovec
+- scsi: target: iscsi: Fix use-after-free in iscsit_dec_conn_usage_count()
+- nvmet-tcp: add bounds checks in nvmet_tcp_build_pdu_iovec
+- !20799 RDMA/hns: Remove the accidentally added hns_roce_trace.h file
+- !20839  bpf, cpumap: Make sure kthread is running before map update returns
+- bpf, cpumap: Make sure kthread is running before map update returns
+- !20022 [OLK-5.10] backport irqchip/gic-v4.1: Use local 4_1 ITS to generate VSGI from upstream linux-6.16.rc1
+- !20818  dmaengine: mmp_pdma: Fix race condition in mmp_pdma_residue()
+- !20801  ACPI/IORT: Add PMCG platform information for 162001900
+- !20814  migrate: correct lock ordering for hugetlb file folios
+- dmaengine: mmp_pdma: Fix race condition in mmp_pdma_residue()
+- !20800  fix CVE-2026-23054
+- migrate: correct lock ordering for hugetlb file folios
+- ACPI/IORT: Add PMCG platform information for 162001900
+- arm-smmu-v3: add HIP09A, HIP09B, HIP10C, HIP10CA for 162100602 errata
+- net: hv_netvsc: reject RSS hash key programming without RX indirection table
+- hv_netvsc: Allocate rx indirection table size dynamically
+- RDMA/hns: Remove the accidentally added hns_roce_trace.h file
+- irqchip/gic-v4.1: Use local 4_1 ITS to generate VSGI
+
 * Tue Feb 24 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-302.0.0.205
 - !20737  pNFS: Fix a deadlock when returning a delegation during open()
 - !20725  tracing: Add recursion protection in kernel stack trace recording

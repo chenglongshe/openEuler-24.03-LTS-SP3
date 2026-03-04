@@ -45,9 +45,9 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 
 %global upstream_version    6.6
 %global upstream_sublevel   0
-%global devel_release       140
+%global devel_release       141
 %global maintenance_release .0.0
-%global pkg_release         .134
+%global pkg_release         .135
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1105,6 +1105,401 @@ fi
 %endif
 
 %changelog
+* Wed Mar 04 2026 Li Nan <linan122@huawei.com> - 6.6.0-141.0.0.135
+- !20704 kernel support hisi-cca-da
+- !20180 [virtCCA Live Migration 2]virtcca secure cvm supports live migration
+- !20905 v2  KVM: arm64: Fix softirq masking in FPSIMD register saving sequence
+- !20965 iommu/ummu: Optimized TID invalidation and tdev initialization
+- !20964 iommu/ummu: Support TID and EID Granularity for MPAM
+- !20970 ub: ubase&unic: Supporting the black box capability of the ubase&unic driver
+- hisi-cca-da: Start dev by rsi call
+- hisi-cca-da: Set ripas of the bar region as RIPAS_DEV
+- hisi-cca-da: Support swiotlb and realm memory use
+- hisi-cca-da: Add smmu info when dev attach
+- hisi-cca-da: Transfer realm msix access to rmm
+- hisi-cca-da: Support pcipc sriov capability
+- hisi-cca-da: Delay realm memory release to kvm_destroy_realm
+- hisi-cca-da: Create realm s2 host pgtable and map msi mmio to rmm
+- hisi-cca-da: Add cca realm s2 pgtable framework
+- hisi-cca-da: Use bitmap to determine whether the command can be forwarded
+- hisi-cca-da: Restrict Realm SMMU to stage-2 domain only
+- hisi-cca-da: Add cmd forward mechanism in realm smmu
+- hisi-cca-da: Add realm smmu event and gerror irq initialization
+- hisi-cca-da: Add realm smmu stream table initialization
+- hisi-cca-da: Add realm smmu cmdq and evtq initialization
+- hisi-cca-da: Add realm smmu initialization
+- hisi-cca-da: Add relam iommu support to iommufd
+- hisi-cca-da: Add realm iommu support for vfio-iommu-type1
+- hisi-cca-da: Support dev map and unmap
+- hisi-cca-da: Support dev validate and dev start
+- hisi-cca-da: VFIO support ccada
+- hisi-cca-da: Support dev delegate and dev attach
+- hisi-cca-da: Support root dev delegate and dev init
+- hisi-cca-da: Add hisilicon extension smc and ccada cmd
+- hisi-cca-da: Add hisi ccada feature config
+- !20751 ARM CCA supports hugepage
+- !20944 ub: ubmempfd: supports for D2H mapping and demapping
+- !20888  HiSock Enhancement
+- ub: ubase&unic: Supporting the black box capability of the ubase&unic driver.
+- net: unic: Resolve the residual MAC address problem
+- net: unic: Optimized the code for the cmd structure and FEC function.
+- ub: ubase: add log for post mailbox timeout
+- ub: ubus: Remove black box header file to include dir
+- rme: Remove the secret bit of the vring desc addr
+- rme: improve hisi-cca data mmap and destroy method
+- !20943 uvb: fix wd_obtain logic err
+- !20942 urma: fix bond device id not release
+- !20892  dcache: Limit the minimal number of bucket to two
+- rme: isolate page when do delegation to avoid migration
+- rme: hisi-cca supports different levels for mapping ram
+- rme: rename ccal to hisi-cca
+- rme: support set ripas for ccal realm vm
+- rme: support destroy ram data for ccal realm vm
+- rme: support populate region for ccal realm vm
+- rme: support map ram for ccal realm vm
+- rme: support config ccal realm vm
+- rme: support ccal RMI calls
+- rme: realm vm supports wfx handler
+- !20952 urma: introduce ipourma module
+- iommu/ummu-core: Simplifies tdev initialization resources
+- iommu/ummu: Optimized log printing
+- iommu/ummu: Use passed gfp_mask in map_pages callback
+- uvb: fix wd_obtain logic err
+- !20949 ub: udma: support user ctl function.
+- urma: fix bond device id not release
+- !20901 drivers/ub/sentry: some bugfix
+- ub: ubmempfd: supports for D2H mapping and demapping
+- ub: ubmempfd: supports providing services to the QEMU process through file nodes
+- [virtCCA Live Migration 2]virtcca secure cvm supports live migration
+- urma: query priority and enable bit, support ring size configuration
+- urma: implement debugfs, improve boundary checks and error handling logic
+- urma: implement data plane interaction and statistics
+- urma: implement ipourma network device operations
+- urma: ipourma resource management
+- urma: ipourma resource management and err code
+- urma: introduce ipourma main module
+- iommu/ummu: Optimized the TID invalidation configuration
+- iommu/ummu: Optimized SVA permission table memory allocation approach
+- iommu/ummu: Adapt UMMU SVA interface adjustment
+- iommu/ummu: Support TID and EID Granularity for MPAM
+- !20848 [OLK-6.6] backport important bugfix for nvme driver from upstream linux-6.6.y
+- !20847 urma: sl resource query error
+- !20908 [OLK-6.6][linux-6.6.y sync] Backport 6.6.108-6.6.110 LTS Patches
+- !20084 Loongarch: Enable CONFIG_CRYPTO_XTS for disk encryption
+- !20929  PCI: Fix NVMe link speed downgrade to 2.5GT/s during hotplug
+- drivers/ub/sentry: fix check input parameters
+- ub: udma: support user ctl function.
+- ub: udma: support uboe function.
+- ub: udma: bugfix related to query aux info.
+- !20935 ub: ubmem_vmmu: supports IOMMU driver for the UB memory MMU in VMs
+- drivers/ub/sentry: do not use magic numbers
+- !20876 urma: Kernel-mode specific implementations file for Jetty extension interface
+- urma: sl resource query error
+- !20873 sunrpc: fix NULL pointer dereference in rpcb_register_inet6 and rpcb_register_inet4
+- !20875 sunrpc: fix race in cache cleanup causing stale nextcheck time
+- ub: ubmem_vmmu: supports IOMMU driver for the UB memory MMU in VMs
+- ub: ubmem_vmmu: supports parsing and configuring the hardware node information
+- ub: ubmem_vmmu: HiSilicon ubmem_vmmu Architecture Implementation
+- !20806 Fix CVE-2025-71225
+- !20896  scsi: qla2xxx: Free sp in error path to fix system crash
+- !20894  scsi: qla2xxx: Delay module unload while fabric scan in progress
+- !20893  scsi: qla2xxx: Validate sp before freeing associated memory
+- !20802 Fix CVE-2026-23110
+- urma: Kernel-mode specific implementations file for Jetty extension interface
+- drivers/ub/sentry: fix memory leak in process_urma_data()
+- drivers/ub/sentry: initialize some variables
+- PCI: Fix NVMe link speed downgrade to 2.5GT/s during hotplug
+- !20770 ub: ubdevshm: supports the memory user to obtain and release shared memory
+- Bluetooth: HCI: Fix tracking of advertisement set/instance 0x00
+- mm: consider non-anon swap cache folios in folio_expected_ref_count()
+- mm: simplify folio_expected_ref_count()
+- ASoC: qcom: audioreach: fix potential null pointer dereference
+- gcc-plugins: Remove TODO_verify_il for GCC >= 16
+- crypto: sha256 - fix crash at kexec
+- drm/i915/backlight: Return immediately when scale() finds invalid parameters
+- minmax.h: remove some #defines that are only expanded once
+- minmax.h: simplify the variants of clamp()
+- minmax.h: move all the clamp() definitions after the min/max() ones
+- minmax.h: use BUILD_BUG_ON_MSG() for the lo < hi test in clamp()
+- minmax.h: reduce the #define expansion of min(), max() and clamp()
+- minmax.h: update some comments
+- minmax.h: add whitespace around operators and after commas
+- minmax: fix up min3() and max3() too
+- minmax: improve macro expansion and type checking
+- minmax: don't use max() in situations that want a C constant expression
+- minmax: simplify min()/max()/clamp() implementation
+- minmax: make generic MIN() and MAX() macros available everywhere
+- drm/ast: Use msleep instead of mdelay for edid read
+- gpiolib: Extend software-node support to support secondary software-nodes
+- ARM: bcm: Select ARM_GIC_V3 for ARCH_BRCMSTB
+- s390/cpum_cf: Fix uninitialized warning after backport of ce971233242b
+- kmsan: fix out-of-bounds access to shadow memory
+- afs: Fix potential null pointer dereference in afs_put_server
+- ARM: dts: socfpga: sodia: Fix mdio bus probe and PHY address
+- i40e: improve VF MAC filters accounting
+- i40e: add mask to apply valid bits for itr_idx
+- HID: asus: add support for missing PX series fn keys
+- drm/gma500: Fix null dereference in hdmi teardown
+- octeontx2-pf: Fix potential use after free in otx2_tc_add_flow()
+- net: dsa: lantiq_gswip: suppress -EINVAL errors for bridge FDB entries added to the CPU port
+- net: dsa: lantiq_gswip: move gswip_add_single_port_br() call to port_setup()
+- net: dsa: lantiq_gswip: do also enable or disable cpu port
+- selftests: fib_nexthops: Fix creation of non-FDB nexthops
+- net: allow alloc_skb_with_frags() to use MAX_SKB_FRAGS
+- bnxt_en: correct offset handling for IPv6 destination address
+- vhost: Take a reference on the task in struct vhost_task.
+- Bluetooth: hci_sync: Fix hci_resume_advertising_sync
+- ethernet: rvu-af: Remove slash from the driver name
+- can: peak_usb: fix shift-out-of-bounds issue
+- can: mcba_usb: populate ndo_change_mtu() to prevent buffer overflow
+- can: sun4i_can: populate ndo_change_mtu() to prevent buffer overflow
+- can: hi311x: populate ndo_change_mtu() to prevent buffer overflow
+- can: etas_es58x: populate ndo_change_mtu() to prevent buffer overflow
+- bpf: Reject bpf_timer for PREEMPT_RT
+- can: rcar_can: rcar_can_resume(): fix s2ram with PSCI
+- wifi: virt_wifi: Fix page fault on connect
+- cpufreq: Initialize cpufreq-based invariance before subsys
+- ARM: dts: kirkwood: Fix sound DAI cells for OpenRD clients
+- arm64: dts: imx8mp: Correct thermal sensor index
+- mm: folio_may_be_lru_cached() unless folio_test_large()
+- mm/gup: local lru_add_drain() to avoid lru_add_drain_all()
+- mm/gup: check ref_count instead of lru before migration
+- mm: add folio_expected_ref_count() for reference count calculation
+- mm/gup: revert "mm: gup: fix infinite loop within __get_longterm_locked"
+- IB/mlx5: Fix obj_type mismatch for SRQ event subscriptions
+- ALSA: usb-audio: Add mute TLV for playback volumes on more devices
+- ALSA: usb-audio: move mixer_quirks' min_mute into common quirk
+- ALSA: usb-audio: Add DSD support for Comtrue USB Audio device
+- i2c: designware: Add quirk for Intel Xe
+- mmc: sdhci-cadence: add Mobileye eyeQ support
+- usb: core: Add 0x prefix to quirks debug output
+- ALSA: usb-audio: Fix build with CONFIG_INPUT=n
+- ALSA: usb-audio: Convert comma to semicolon
+- ALSA: usb-audio: Add mixer quirk for Sony DualSense PS5
+- ALSA: usb-audio: Remove unneeded wmb() in mixer_quirks
+- ALSA: usb-audio: Simplify NULL comparison in mixer_quirks
+- ALSA: usb-audio: Avoid multiple assignments in mixer_quirks
+- ALSA: usb-audio: Drop unnecessary parentheses in mixer_quirks
+- ALSA: usb-audio: Fix block comments in mixer_quirks
+- firewire: core: fix overlooked update of subsystem ABI version
+- scsi: ufs: mcq: Fix memory allocation checks for SQE and CQE
+- !20843 [OLK-6.6][linux-6.6.y sync] Backport 6.6.107-6.6.108 LTS Patches
+- !20869 ub:hisi-ubus: fix bug of security smatch
+- !20861  CVE-2026-23163
+- ub: ubdevshm: supports the memory user to obtain and release shared memory
+- ub: ubdevshm: supports granting and revoking shared memory permissions
+- ub: ubdevshm: supports the registration and deregistration of shared memory segments
+- ub: ubdevshm: supports the registration and deregistration
+- KVM: arm64: Fix softirq masking in FPSIMD register saving sequence
+- !20886  Fix CVE-2026-23205
+- !20803 Fix CVE-2026-23112
+- !20868  sched/fair: Prefer steal within LLC and fallback to upper LLC newidle_balance on failure
+- !20811  smb/server: fix refcount leak in smb2_open()
+- !20810  smb/server: call ksmbd_session_rpc_close() on error path in create_smb2_pipe()
+- !20809  smb: server: fix leak of active_num_conn in ksmbd_tcp_new_connection()
+- sunrpc: fix NULL pointer dereference in rpcb_register_inet6 and rpcb_register_inet4
+- sunrpc: fix race in cache cleanup causing stale nextcheck time
+- scsi: qla2xxx: Free sp in error path to fix system crash
+- scsi: qla2xxx: Delay module unload while fabric scan in progress
+- scsi: qla2xxx: Validate sp before freeing associated memory
+- dcache: Limit the minimal number of bucket to two
+- !20872 Fix CVE-2026-23220
+- !20846 Fix CVE-2026-23193
+- !20815 Fix CVE-2026-23216
+- !20859 Fix CVE-2026-23179
+- !20871  CVE-2026-23096
+- !20858 ub: ubase: resolve the cmdq crq overflow problem
+- bpf: Deprecate hisock unused kfuncs and orig ingress logic
+- bpf: Add local connect support for hisock
+- bpf: Add ipv4-mapped ipv6 addr support for hisock
+- bpf: Add target comm parse to hisock_cmd
+- bpf: Add multi port parse to hisock_cmd
+- bpf: Only deploy hisock in server
+- bpf: Apply BPF_HISOCK_INGRESS to hisock ingress
+- bpf: Add bpf_handle_ingress/egress_ptype kfunc
+- bpf: Add bpf_get_skb_ethhdr kfunc
+- bpf: Add bpf_set_ingress/egress_dev kfunc
+- bpf: Add bpf_set_ingress_dst kfunc
+- bpf: Add BPF_HISOCK_INGRESS attach type
+- cgroup: make cgroup_bpf_prog_attach work when cgroup2 is not mounted
+- smb: client: fix potential UAF and double free in smb2_open_file()
+- smb/client: fix memory leak in smb2_open_file()
+- !20852  ASoC: amd: fix memory leak in acp3x pdm dma ops
+- ksmbd: fix infinite loop caused by next_smb2_rcv_hdr_off reset in error paths
+- uacce: fix cdev handling in the cleanup path
+- Revert "uacce: fix for cdev memory leak"
+- ub:hisi-ubus: fix bug of security smatch
+- ub:ubus: injected route event
+- ub:ubus: Black Box Development
+- !20865 urma: urma support uboe
+- sched/fair: Prefer steal within LLC and fallback to upper LLC newidle_balance on failure
+- urma: urma support uboe
+- !20857 ub_fwctl driver adds support for querying some functions
+- ub:ub_fwctl:Add illegal verification for scc
+- ub:ub_fwctl:Support querying the historical status of port links
+- drm/amdgpu: fix NULL pointer dereference in amdgpu_gmc_filter_faults_remove
+- drm/amdkfd: Don't use sw fault filter if retry cam enabled
+- ub:ub_fwctl:Support querying firmware version numbers
+- ub: ub_fwctl: Support querying real-time bandwidth statistics
+- ub:ub_fwctl:Support querying statistical indicators at the ub port and uboe port levels
+- nvmet-tcp: fixup hang in nvmet_tcp_listen_data_ready()
+- !20854 [URMA] add ping server for urma_ping
+- urma: add ping server
+- ub: ubase: resolve the cmdq crq overflow problem
+- ub: ubase: Optimized the QoS code naming to improve code readability.
+- ub: ubase&unic: optimizing code and configuration settings.
+- net: unic: not support query and configure ip by control plane in UBoE
+- net: unic: fix the automatically enable uc guid promisc mode.
+- !20844 urma:kernel header of userctl
+- urma: Kernel-mode header file for Jetty extension interface
+- ASoC: amd: fix memory leak in acp3x pdm dma ops
+- nvmet-tcp: fixup hang in nvmet_tcp_listen_data_ready()
+- scsi: target: iscsi: Fix use-after-free in iscsit_dec_session_usage_count()
+- phy: broadcom: ns-usb3: Fix Wvoid-pointer-to-enum-cast warning (again)
+- ACPICA: Work around bogus -Wstringop-overread warning since GCC 11
+- !20835 Fix CVE-2026-23084
+- minmax: add a few more MIN_T/MAX_T users
+- minmax: simplify and clarify min_t()/max_t() implementation
+- minmax: avoid overly complicated constant expressions in VM code
+- rtc: pcf2127: fix SPI command byte for PCF2131 backport
+- xhci: dbc: Fix full DbC transfer ring after several reconnects
+- xhci: dbc: decouple endpoint allocation from initialization
+- phy: ti: omap-usb2: fix device leak at unbind
+- phy: Use device_get_match_data()
+- drm: bridge: cdns-mhdp8546: Fix missing mutex unlock on error path
+- ASoC: SOF: Intel: hda-stream: Fix incorrect variable used in error message
+- ASoC: wm8974: Correct PLL rate rounding
+- ASoC: wm8940: Correct typo in control name
+- ASoC: wm8940: Correct PLL rate rounding
+- io_uring: include dying ring in task_work "should cancel" state
+- io_uring: backport io_should_terminate_tw()
+- ALSA: hda/realtek: Fix mute led for HP Laptop 15-dw4xx
+- selftests: mptcp: avoid spurious errors on TCP disconnect
+- selftests: mptcp: connect: catch IO errors on listen side
+- rds: ib: Increment i_fastreg_wrs before bailing out
+- KVM: SVM: Sync TPR from LAPIC into VMCB::V_TPR even if AVIC is active
+- mmc: mvsdio: Fix dma_unmap_sg() nents value
+- ASoC: qcom: q6apm-lpass-dais: Fix missing set_fmt DAI op for I2S
+- ASoC: qcom: audioreach: Fix lpaif_type configuration for the I2S interface
+- btrfs: tree-checker: fix the incorrect inode ref size check
+- iommu/vt-d: Fix __domain_mapping()'s usage of switch_to_super_page()
+- LoongArch: Check the return value when creating kobj
+- LoongArch: Align ACPI structures if ARCH_STRICT_ALIGN enabled
+- LoongArch: Update help info of ARCH_STRICT_ALIGN
+- nilfs2: fix CFI failure when accessing /sys/fs/nilfs2/features/*
+- octeontx2-pf: Fix use-after-free bugs in otx2_sync_tstamp()
+- net: liquidio: fix overflow in octeon_init_instr_queue()
+- bonding: don't set oif to bond dev when getting NS target destination
+- net/mlx5e: Consider aggregated port speed during rate configuration
+- i40e: remove redundant memory barrier when cleaning Tx descs
+- net: natsemi: fix `rx_dropped` double accounting on `netif_rx()` failure
+- selftests: mptcp: sockopt: fix error messages
+- mptcp: tfo: record 'deny join id0' info
+- mptcp: set remote_deny_join_id0 on SYN recv
+- dpaa2-switch: fix buffer pool seeding for control traffic
+- btrfs: fix invalid extref key setup when replaying dentry
+- pcmcia: omap_cf: Mark driver struct with __refdata to prevent section mismatch
+- wifi: mac80211: fix incorrect type for ret
+- wifi: mac80211: increase scan_ies_len for S1G
+- ALSA: firewire-motu: drop EPOLLOUT from poll return values as write is not supported
+- !20769 [OLK-6.6][linux-6.6.y sync] Backport 6.6.106-6.6.107 LTS Patches
+- be2net: Fix NULL pointer dereference in be_cmd_get_mac_from_list
+- !20776 ub:ubfi: Release the chosen node
+- !20817  CVE-2026-23094
+- !20819  dmaengine: mmp_pdma: Fix race condition in mmp_pdma_residue()
+- ub:ubus: Add port num check
+- !20379 [OLK-6.6][sync from OLK-5.10]io_uring: Support forcing sq thread to be idle and woken up by hrtimer
+- !20830  sched/soft_domain: Increasing NR_MAX_CLUSTER to 32
+- sched/soft_domain: Increasing NR_MAX_CLUSTER to 32
+- btrfs: fix incorrect readahead expansion length
+- x86: disable image size check for test builds
+- drm/i915/power: fix size for for_each_set_bit() in abox iteration
+- drm/amdgpu: fix a memory leak in fence cleanup when unloading
+- net: mdiobus: release reset_gpio in mdiobus_unregister_device()
+- phy: ti-pipe3: fix device leak at unbind
+- phy: tegra: xusb: fix device and OF node leak at probe
+- dmaengine: dw: dmamux: Fix device reference leak in rzn1_dmamux_route_allocate
+- usb: gadget: midi2: Fix MIDI2 IN EP max packet size
+- usb: gadget: midi2: Fix missing UMP group attributes initialization
+- USB: gadget: dummy-hcd: Fix locking bug in RT-enabled kernels
+- RISC-V: Remove unnecessary include from compat.h
+- hrtimer: Rename __hrtimer_hres_active() to hrtimer_hres_active()
+- hrtimer: Remove unused function
+- regulator: sy7636a: fix lifecycle of power good gpio
+- dmaengine: ti: edma: Fix memory allocation size for queue_priority_map
+- hsr: use hsr_for_each_port_rtnl in hsr_port_get_hsr
+- hsr: use rtnl lock when iterating over ports
+- net: hsr: Add VLAN CTAG filter support
+- net: hsr: Add support for MC filtering at the slave device
+- can: xilinx_can: xcan_write_frame(): fix use-after-free of transmitted SKB
+- can: j1939: j1939_local_ecu_get(): undo increment when j1939_local_ecu_get() fails
+- can: j1939: j1939_sk_bind(): call j1939_priv_put() immediately when j1939_local_ecu_get() failed
+- igb: fix link test skipping when interface is admin down
+- docs: networking: can: change bcm_msg_head frames member to support flexible array
+- tunnels: reset the GSO metadata before reusing the skb
+- net: bridge: Bounce invalid boolopts
+- net: fec: Fix possible NPD in fec_enet_phy_reset_after_clk_enable()
+- USB: serial: option: add Telit Cinterion LE910C4-WWX new compositions
+- USB: serial: option: add Telit Cinterion FN990A w/audio compositions
+- dt-bindings: serial: brcm,bcm7271-uart: Constrain clocks
+- serial: sc16is7xx: fix bug in flow control levels init
+- tty: hvc_console: Call hvc_kick in hvc_write unconditionally
+- Revert "net: usb: asix: ax88772: drop phylink use in PM to avoid MDIO runtime PM wakeups"
+- Input: i8042 - add TUXEDO InfinityBook Pro Gen10 AMD to i8042 quirk table
+- Input: iqs7222 - avoid enabling unused interrupts
+- mm/khugepaged: fix the address passed to notifier on testing young
+- btrfs: fix corruption reading compressed range when block size is smaller than page size
+- btrfs: use readahead_expand() on compressed extents
+- mm/damon/sysfs: fix use-after-free in state_show()
+- mtd: nand: raw: atmel: Respect tAR, tCLR in read setup timing
+- mtd: nand: raw: atmel: Fix comment in timings preparation
+- drm/amdgpu/vcn4: Fix IB parsing with multiple engine info packages
+- drm/amdgpu/vcn: Allow limiting ctx to instance 0 for AV1 at any time
+- mm/damon/core: set quota->charged_from to jiffies at first charge window
+- fuse: prevent overflow in copy_file_range return value
+- fuse: check if copy_file_range() returns larger than requested size
+- mtd: rawnand: stm32_fmc2: fix ECC overwrite
+- mtd: rawnand: stm32_fmc2: avoid overlapping mappings on ECC buffer
+- net: usb: asix: ax88772: drop phylink use in PM to avoid MDIO runtime PM wakeups
+- i2c: i801: Hide Intel Birch Stream SoC TCO WDT
+- ocfs2: fix recursive semaphore deadlock in fiemap call
+- mptcp: sockopt: make sync_socket_options propagate SOCK_KEEPOPEN
+- compiler-clang.h: define __SANITIZE_*__ macros only when undefined
+- EDAC/altera: Delete an inappropriate dma_free_coherent() call
+- rcu-tasks: Maintain real-time response in rcu_tasks_postscan()
+- rcu-tasks: Eliminate deadlocks involving do_exit() and RCU tasks
+- rcu-tasks: Maintain lists to eliminate RCU-tasks/do_exit() deadlocks
+- s390/cpum_cf: Deny all sampling events by counter PMU
+- NFSv4/flexfiles: Fix layout merge mirror check.
+- NFSv4.2: Serialise O_DIRECT i/o and copy range
+- NFSv4.2: Serialise O_DIRECT i/o and clone range
+- NFSv4.2: Serialise O_DIRECT i/o and fallocate()
+- NFS: Serialise O_DIRECT i/o and truncate()
+- fs/nfs/io: make nfs_start_io_*() killable
+- ftrace/samples: Fix function size computation
+- NFSv4: Clear the NFS_CAP_XATTR flag if not supported by the server
+- NFSv4: Clear the NFS_CAP_FS_LOCATIONS flag if it is not set
+- media: i2c: imx214: Fix link frequency validation
+- NFSD: nfsd_unlink() clobbers non-zero status returned from fh_fill_pre_attrs()
+- nfsd: Fix a regression in nfsd_setattr()
+- kasan: fix GCC mem-intrinsic prefix with sw tags
+- kunit: kasan_test: disable fortify string checker on kasan_strings() test
+- io_uring: fix kabi broken in struct io_ring_ctx
+- io_uring: Support forcing sq thread to be idle and woken up by hrtimer
+- dmaengine: mmp_pdma: Fix race condition in mmp_pdma_residue()
+- uacce: fix isolate sysfs check condition
+- Revert "uacce: fix isolate sysfs check condition"
+- scsi: target: iscsi: Fix use-after-free in iscsit_dec_conn_usage_count()
+- smb/server: fix refcount leak in smb2_open()
+- smb/server: call ksmbd_session_rpc_close() on error path in create_smb2_pipe()
+- smb: server: fix leak of active_num_conn in ksmbd_tcp_new_connection()
+- md: suspend array while updating raid_disks via sysfs
+- scsi: core: Wake up the error handler when final completions race against each other
+- nvmet-tcp: add bounds checks in nvmet_tcp_build_pdu_iovec
+- ub:ubfi: Release the chosen node
+- ub:ubus: Delete unused functions
+- Loongarch: Enable CONFIG_CRYPTO_XTS for disk encryption
+
 * Wed Feb 25 2026 Li Nan <linan122@huawei.com> - 6.6.0-140.0.0.134
 - !20820 ub/obmm: add sysfs interface for mempool statistics & bugfixes
 - ub/obmm: fix wrong pxm_numa parameter validation

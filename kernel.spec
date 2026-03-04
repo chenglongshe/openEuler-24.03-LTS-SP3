@@ -12,7 +12,7 @@
 
 %global KernelVer %{version}-%{release}.%{_target_cpu}
 
-%global hulkrelease 2602.3.0
+%global hulkrelease 2603.1.0
 
 %define with_patch 1
 
@@ -32,7 +32,7 @@
 
 Name:	 kernel
 Version: 4.19.90
-Release: %{hulkrelease}.0363
+Release: %{hulkrelease}.0364
 Summary: Linux Kernel
 License: GPLv2
 URL:	 http://www.kernel.org/
@@ -849,6 +849,14 @@ fi
 %endif
 
 %changelog
+
+* Wed Mar 04 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2603.1.0.0364
+- !20828  squashfs: fix memory leak in squashfs_fill_super
+- !20900 Fix CVE-2026-23216
+- scsi: target: iscsi: Fix use-after-free in iscsit_dec_conn_usage_count()
+- !20840  bpf, cpumap: Make sure kthread is running before map update returns
+- bpf, cpumap: Make sure kthread is running before map update returns
+- squashfs: fix memory leak in squashfs_fill_super
 
 * Thu Feb 26 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2602.3.0.0363
 - !20786  irqchip/gic-v3-its: Avoid truncating memory addresses

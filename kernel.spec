@@ -929,10 +929,6 @@ if [ `uname -i` == "loongarch64" ];then
 	[ "x${GRUB_CFG}" != "x" ] && grub2-mkconfig -o ${GRUB_CFG}
 	grubby --set-default=/boot/vmlinuz-%{KernelVer}
 fi
-if [ -x %{_sbindir}/weak-modules ] && [ 0%{?with_kabichk} ]
-then
-    %{_sbindir}/weak-modules --add-kernel %{KernelVer} || exit $?
-fi
 %{_sbindir}/new-kernel-pkg --package kernel --mkinitrd --dracut --depmod --update %{KernelVer} || exit $?
 %{_sbindir}/new-kernel-pkg --package kernel --rpmposttrans %{KernelVer} || exit $?
 

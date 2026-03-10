@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   33
 %global devel_release       0
 %global maintenance_release .0.0
-%global pkg_release         .3
+%global pkg_release         .4
 
 %global openeuler_lts       0
 %global openeuler_major     0

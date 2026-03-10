@@ -9,9 +9,9 @@
 
 %global upstream_version    5.10
 %global upstream_sublevel   0
-%global devel_release       303
+%global devel_release       304
 %global maintenance_release .0.0
-%global pkg_release         .206
+%global pkg_release         .207
 
 %define with_debuginfo 1
 # Do not recompute the build-id of vmlinux in find-debuginfo.sh
@@ -927,6 +927,76 @@ fi
 %endif
 
 %changelog
+* Tue Mar 10 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-304.0.0.207
+- !21136  sched/rt: Skip currently executing CPU in rto_next_cpu()
+- !21131  procfs: fix missing RCU protection when reading real_parent in do_task_stat()
+- !21075 ipmi: Add HiSilicon IPMI Page Soft Offline driver
+- !21093  kexec: derive purgatory entry from symbol
+- !21140  ksmbd: fix use-after-free in kerberos authentication
+- !21132  SUNRPC: Ensure the transport backchannel association
+- ksmbd: fix use-after-free in kerberos authentication
+- sched/rt: Skip currently executing CPU in rto_next_cpu()
+- SUNRPC: Ensure the transport backchannel association
+- procfs: fix missing RCU protection when reading real_parent in do_task_stat()
+- !21112  CVE-2024-57979
+- !21111  ALSA: aloop: Fix racy access at PCM trigger
+- pps: Fix kabi in pps_device
+- pps: Fix a use-after-free
+- ALSA: aloop: Fix racy access at PCM trigger
+- kexec: derive purgatory entry from symbol
+- ipmi: Add HiSilicon IPMI Page Soft Offline driver
+- !21072 v2  arm64/mpam: enable MPAM feature and
+- !20883  RDMA/rxe: Fix the failure of ibv_query_device() and ibv_query_device_ex() tests
+- !21021  CVE-2026-23209
+- arm64/mpam: fix the bitmap written during mpam device reset
+- arm64/mpam: only allow L3 cache MPAM device created
+- arm64/mpam: fix inadvertently updating after repeatedly updating
+- arm64/mpam: set default feedback of last_cmd_status interface as null string
+- !21000 net: hns3: hns3 driver should be initialized when VF multi tcs is configured
+- !19837 KVM: Drop tlbs_dirty
+- !20773 drivers: Update vendor name of Chengdu NorthLink Technology N5/N6 Series Network Card Drivers
+- !21014  bpf selftest cross compile fixes
+- macvlan: observe an RCU grace period in macvlan_common_newlink() error path
+- macvlan: fix error recovery in macvlan_common_newlink()
+- !21003 [OLK-5.10] backport important bugfix for nvme driver from upstream linux-5.10.y
+- selftests/bpf: Pass target triple to get_sys_includes macro
+- selftests/bpf: Enable cross-building
+- net: hns3: hns3 driver should be initialized when VF multi tcs is configured
+- net: hns3: modify code of judging if SMMU DMA is enabled
+- !20976  support apei_page_offline_policy
+- nvmet-tcp: pass iov_len instead of sg->length to bvec_set_page()
+- nvmet-tcp: don't map pages which can't come from HIGHMEM
+- nvmet-tcp: fix regression in data_digest calculation
+- nvmet-tcp: fix memory leak when performing a controller reset
+- !20971 Fix CVE-2026-23074
+- apei/ghes: Add sysctl interface to control soft-offline page isolation
+- Revert "mm/memory-failure: support disabling soft offline for HugeTLB pages"
+- !20887  HiSock Enhancement
+- net/sched: Enforce that teql can only be used as root qdisc
+- drivers/net: Update vendor name of Chengdu NorthLink Technology N5/N6 Series Network Card Drivers
+- !20891  dcache: Limit the minimal number of bucket to two
+- !20956  CVE-2025-39967
+- fbcon: Fix OOB access in font allocation
+- fbcon: fix integer overflow in fbcon_do_set_font
+- overflow: Allow mixed type arguments
+- nvmet-tcp: add an helper to free the cmd buffers
+- dcache: Limit the minimal number of bucket to two
+- bpf: Deprecate hisock unused helpers and orig ingress logic
+- bpf: Add local connect support for hisock
+- bpf: Add ipv4-mapped ipv6 addr support for hisock
+- bpf: Add target comm parse to hisock_cmd
+- bpf: Add multi port parse to hisock_cmd
+- bpf: Only deploy hisock in server
+- bpf: Apply BPF_HISOCK_INGRESS to hisock ingress
+- bpf: Add bpf_handle_ingress/egress_ptype helper function
+- bpf: Add bpf_set_ingress/egress_dev helper function
+- bpf: Add bpf_get_skb_ethhdr helper function
+- bpf: Add bpf_set_ingress_dst helper function
+- bpf: Add BPF_HISOCK_INGRESS attach type
+- net: move the ptype_all and ptype_base declarations to include/linux/netdevice.h
+- RDMA/rxe: Fix the failure of ibv_query_device() and ibv_query_device_ex() tests
+- KVM: Drop tlbs_dirty
+
 * Tue Mar 03 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-303.0.0.206
 - !20899 Fix CVE-2026-23216
 - !20885  nvmet-tcp: add bounds checks in nvmet_tcp_build_pdu_iovec

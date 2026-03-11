@@ -12,7 +12,7 @@
 
 %global KernelVer %{version}-%{release}.%{_target_cpu}
 
-%global hulkrelease 2603.1.0
+%global hulkrelease 2603.2.0
 
 %define with_patch 1
 
@@ -32,7 +32,7 @@
 
 Name:	 kernel
 Version: 4.19.90
-Release: %{hulkrelease}.0364
+Release: %{hulkrelease}.0365
 Summary: Linux Kernel
 License: GPLv2
 URL:	 http://www.kernel.org/
@@ -849,6 +849,17 @@ fi
 %endif
 
 %changelog
+
+* Wed Mar 11 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2603.2.0.0365
+- !21158  PCI: Fix AB-BA deadlock between aer_isr() and device_shutdown()
+- !21020  CVE-2026-23209
+- PCI: Fix AB-BA deadlock between aer_isr() and device_shutdown()
+- !21138  PCI: Fix pci_slot_trylock() error handling
+- PCI: Fix pci_slot_trylock() error handling
+- !21009  net/sched: Reserve TC_H_INGRESS (TC_H_CLSACT) for ingress (clsact) Qdiscs
+- macvlan: observe an RCU grace period in macvlan_common_newlink() error path
+- macvlan: fix error recovery in macvlan_common_newlink()
+- net/sched: Reserve TC_H_INGRESS (TC_H_CLSACT) for ingress (clsact) Qdiscs
 
 * Wed Mar 04 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2603.1.0.0364
 - !20828  squashfs: fix memory leak in squashfs_fill_super

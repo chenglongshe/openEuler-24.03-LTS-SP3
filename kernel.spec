@@ -9,9 +9,9 @@
 
 %global upstream_version    5.10
 %global upstream_sublevel   0
-%global devel_release       304
+%global devel_release       305
 %global maintenance_release .0.0
-%global pkg_release         .207
+%global pkg_release         .208
 
 %define with_debuginfo 1
 # Do not recompute the build-id of vmlinux in find-debuginfo.sh
@@ -927,6 +927,16 @@ fi
 %endif
 
 %changelog
+* Tue Mar 17 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-305.0.0.208
+- !21262  arm64/mpam: Extending MPAM features and bugfix
+- arm64/mpam: Allow MBMIN to be set to 0
+- arm64/mpam: Add quirk for MPAM MSMON_MBWU monitor NRDY bit
+- arm64/mpam: Add quirk to shrink MATA PMG range
+- !21211  scsi: hisi_sas: Change the debugfs parameters dump count default value
+- scsi: hisi_sas: Change the debugfs parameters dump count default value
+- !21163  gic: Add hip09 support for HISILICON_ERRATUM_165010801
+- gic: Add hip09 support for HISILICON_ERRATUM_165010801
+
 * Tue Mar 10 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-304.0.0.207
 - !21136  sched/rt: Skip currently executing CPU in rto_next_cpu()
 - !21131  procfs: fix missing RCU protection when reading real_parent in do_task_stat()

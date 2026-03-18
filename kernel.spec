@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   33
 %global devel_release       0
 %global maintenance_release .0.0
-%global pkg_release         .3
+%global pkg_release         .4
 
 %global openeuler_lts       0
 %global openeuler_major     0
@@ -1076,6 +1076,9 @@ fi
 %endif
 
 %changelog
+*Wed Mar 18 2026 Yurii <funningc0217@foxmail.com> - 6.12.33-0.0.0.4
+- fix invalid include val Arch
+
 *Fri Feb 27 2026 zhangqiumiao <zhangqiumiao1@h-partners.com> - 6.12.33-0.0.0.3
 - change the package name of 64KB page size kernel to kernel-64k
 

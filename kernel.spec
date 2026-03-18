@@ -703,7 +703,7 @@ find $RPM_BUILD_ROOT/usr/include -name "\.*"  -exec rm -rf {} \;
 %ifarch aarch64 riscv64
     mkdir -p $RPM_BUILD_ROOT/boot/dtb-%{KernelVer}
     install -m 644 $(find arch/%{Arch}/boot -name "*.dtb") $RPM_BUILD_ROOT/boot/dtb-%{KernelVer}/
-    rm -f $(find arch/%{Arch}/boot -name "*.dtb")
+    rm -f $(find arch/$Arch/boot -name "*.dtb")
 %endif
 
 # deal with riscv SoC dtb search path

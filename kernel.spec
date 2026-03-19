@@ -47,7 +47,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       143
 %global maintenance_release .0.0
-%global pkg_release         .128
+%global pkg_release         .129
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -339,7 +339,7 @@ package or when debugging this package.\
 %endif
 
 %prep
-%setup -q -n kernel-%{version} -c
+%setup -q -n %{name}-%{version} -c
 
 %if 0%{?with_patch}
 tar -xjf %{SOURCE9998}
@@ -373,7 +373,7 @@ Applypatches()
     ) | sh
 }
 
-Applypatches series.conf %{_builddir}/kernel-%{version}/linux-%{KernelVer}
+Applypatches series.conf %{_builddir}/%{name}-%{version}/linux-%{KernelVer}
 %endif
 
 # riscv-kernel patch
@@ -1155,6 +1155,9 @@ fi
 %endif
 
 %changelog
+* Wed Mar 18 2026 zhangqiumiao <zhangqiumiao1@h-partners.com> - 6.6.0-143.0.0.129
+- fix build failure with 64K page
+
 * Wed Mar 18 2026 Li Nan <linan122@huawei.com> - 6.6.0-143.0.0.128
 - !21258 ub:hisi-ubus: Review of Readability Modifications
 - !21293 urma: update urma_admin agg expose flag

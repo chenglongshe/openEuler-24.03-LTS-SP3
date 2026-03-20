@@ -38,11 +38,11 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global KernelVer %{version}-%{release}.%{_target_cpu}
 %global debuginfodir /usr/lib/debug
 
-%global upstream_version    6.12
-%global upstream_sublevel   33
+%global upstream_version    6.18
+%global upstream_sublevel   18
 %global devel_release       0
 %global maintenance_release .0.0
-%global pkg_release         .4
+%global pkg_release         .5
 
 %global openeuler_lts       0
 %global openeuler_major     0
@@ -113,9 +113,9 @@ Source200: mkgrub-menu-aarch64.sh
 Source2000: cpupower.service
 Source2001: cpupower.config
 
-Source3000: kernel-6.12.0-aarch64.config
-Source3001: kernel-6.12.0-x86_64.config
-Source3002: kernel-6.12.0-riscv64.config
+Source3000: kernel-aarch64.config
+Source3001: kernel-x86_64.config
+Source3002: kernel-riscv64.config
 
 %if 0%{?with_patch}
 Source9000: apply-patches
@@ -390,7 +390,7 @@ make mrproper %{_smp_mflags}
     cp %{SOURCE11} certs/.
 %endif
 
-cp $RPM_SOURCE_DIR/kernel-%{upstream_version}.0-%{_host_cpu}.config arch/%{Arch}/configs/openeuler_defconfig
+cp $RPM_SOURCE_DIR/kernel-%{_host_cpu}.config arch/%{Arch}/configs/openeuler_defconfig
 
 %if %{with_64kb}
 sed -i arch/arm64/configs/openeuler_defconfig -e 's/^CONFIG_ARM64_4K_PAGES.*/CONFIG_ARM64_64K_PAGES=y/'
@@ -543,7 +543,6 @@ pushd tools/gpio/
 popd
 # kvm
 pushd tools/kvm/kvm_stat/
-%{make} %{?_smp_mflags} man
 popd
 # libbpf.a and bpf_helper_defs.h
 pushd tools/lib/bpf
@@ -1076,6 +1075,9 @@ fi
 %endif
 
 %changelog
+*Fri Mar 20 2026 Xie XiuQi <xiexiuqi@huawei.com> - 6.18.18-0.0.0.5
+- init update to 6.18.18
+
 *Wed Mar 18 2026 zhangqiumiao <zhangqiumiao1@h-partners.com> - 6.12.33-0.0.0.4
 - fix build failure with 64K page
 

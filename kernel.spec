@@ -42,7 +42,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   33
 %global devel_release       0
 %global maintenance_release .0.0
-%global pkg_release         .4
+%global pkg_release         .5
 
 %global openeuler_lts       0
 %global openeuler_major     0
@@ -703,7 +703,7 @@ find $RPM_BUILD_ROOT/usr/include -name "\.*"  -exec rm -rf {} \;
 %ifarch aarch64 riscv64
     mkdir -p $RPM_BUILD_ROOT/boot/dtb-%{KernelVer}
     install -m 644 $(find arch/%{Arch}/boot -name "*.dtb") $RPM_BUILD_ROOT/boot/dtb-%{KernelVer}/
-    rm -f $(find arch/$Arch/boot -name "*.dtb")
+    rm -f $(find arch/%{Arch}/boot -name "*.dtb")
 %endif
 
 # deal with riscv SoC dtb search path
@@ -1076,6 +1076,9 @@ fi
 %endif
 
 %changelog
+*Mon Mar 23 2026 Yurii <funningc0217@foxmail.com> - 6.12.33-0.0.0.5
+- fix invalid include val Arch
+
 *Wed Mar 18 2026 zhangqiumiao <zhangqiumiao1@h-partners.com> - 6.12.33-0.0.0.4
 - fix build failure with 64K page
 

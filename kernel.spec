@@ -47,7 +47,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %global upstream_sublevel   0
 %global devel_release       143
 %global maintenance_release .0.0
-%global pkg_release         .137
+%global pkg_release         .138
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -83,6 +83,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 %ifarch aarch64
 %define with_64kb  %{?_with_64kb: 1} %{?!_with_64kb: 0}
 %if %{with_64kb}
+%global package64kb -64k
 %define with_kabichk 0
 %endif
 %else
@@ -92,7 +93,7 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 #default is enabled. You can disable it with --without option
 %define with_perf    %{?_without_perf: 0} %{?!_without_perf: 1}
 
-Name:	 kernel
+Name:	 kernel%{?package64kb}
 Version: %{upstream_version}.%{upstream_sublevel}
 Release: %{devel_release}%{?maintenance_release}%{?pkg_release}
 Summary: Linux Kernel
@@ -327,7 +328,7 @@ package or when debugging this package.\
 %endif
 
 %prep
-%setup -q -n kernel-%{version} -c
+%setup -q -n %{name}-%{version} -c
 
 %if 0%{?with_patch}
 tar -xjf %{SOURCE9998}
@@ -361,7 +362,7 @@ Applypatches()
     ) | sh
 }
 
-Applypatches series.conf %{_builddir}/kernel-%{version}/linux-%{KernelVer}
+Applypatches series.conf %{_builddir}/%{name}-%{version}/linux-%{KernelVer}
 %endif
 
 # riscv-kernel patch
@@ -1105,6 +1106,10 @@ fi
 %endif
 
 %changelog
+* Tue Mar 24 2026 zhangqiumiao <zhangqiumiao1@h-partners.com> - 6.6.0-143.0.0.138
+- change the package name of 64KB page size kernel to kernel-64k
+- fix build failure with 64K page
+
 * Wed Mar 18 2026 Li Nan <linan122@huawei.com> - 6.6.0-143.0.0.137
 - !21258 ub:hisi-ubus: Review of Readability Modifications
 - !21293 urma: update urma_admin agg expose flag

@@ -9,9 +9,9 @@
 
 %global upstream_version    5.10
 %global upstream_sublevel   0
-%global devel_release       305
+%global devel_release       306
 %global maintenance_release .0.0
-%global pkg_release         .208
+%global pkg_release         .209
 
 %define with_debuginfo 1
 # Do not recompute the build-id of vmlinux in find-debuginfo.sh
@@ -927,6 +927,48 @@ fi
 %endif
 
 %changelog
+* Tue Mar 24 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-306.0.0.209
+- !21336  arm64/mpam: Add nrdy latency to mbw_rdmon.
+- arm64/mpam: Add nrdy latency to mbw_rdmon.
+- !21243  fbdev: Add bounds checking in bit_putcs to fix vmalloc-out-of-bounds
+- !20753 [OLK-5.10] Fix the issue that vm can't access to host with virtio-net
+- !21301 [OLK-5.10]:update patches for sw64 architecture
+- !21274  l2tp: fix double dst_release() on sk_dst_cache race
+- !21215 [OLK-5.10] backport important bugfix for nvme driver from upstream linux-6.6.y
+- sw64: fix the compilation error when CONFIG_DEBUG_VIRTUAL is enabled
+- sw64: add support for batched TLB flushing during unmap
+- sw64: fix the parameter passing logic of memblock_mark_nomap
+- sw64: add HUGE_VMAP support for c4
+- sw64: adjust the value of CONFIG_RELOCATION_TABLE_SIZE
+- sw64: define get_cycles macro
+- sw64: cpuidle: refine C6 state stability
+- sw64: fix mmap_base exceeding Java assertion address
+- sw64: add memb before/after atomic
+- sw64: add EDAC support with dynamic node and MC detection
+- sw64: fix: getcpu passed a null pointer error
+- sw64: add barriers and tlb flush for set_atc
+- sw64: adapt kernel page table for kdump
+- sw64: adapt kernel page table for memory hotplug
+- sw64: adjust the marking and definitions of some kernel mapping functions
+- sw64: adapt kernel page table for S4
+- sw64: iommu: refactor iommu v2 initialization
+- sw64: fix an inappropriate lock in __set_memory
+- sw64: cache: fix shared_cpu_map when PPTT is invalid
+- sw64: add alternative runtime patching
+- sw64: pci: fix IO_BASE if numa_off
+- sw64: use ioremap to map spaces for cpufreq and S3
+- sw64: add definitions for kernel-required CPU capabilities
+- sw64: pci: add sunway pci controller for Command Completed errata
+- sw64: kvm: add qemu-gdb watchpoint support
+- sw64: kvm: fix srcu lock leak in pv steal time
+- !21277  mm: make sure freeram is smaller than totalram
+- mm: make sure freeram is smaller than totalram
+- l2tp: fix double dst_release() on sk_dst_cache race
+- fbdev: Add bounds checking in bit_putcs to fix vmalloc-out-of-bounds
+- nvmet-tcp: fixup hang in nvmet_tcp_listen_data_ready()
+- vhost: move smp_rmb() into vhost_get_avail_idx()
+- vhost: correct misleading printing information
+
 * Tue Mar 17 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-305.0.0.208
 - !21262  arm64/mpam: Extending MPAM features and bugfix
 - arm64/mpam: Allow MBMIN to be set to 0

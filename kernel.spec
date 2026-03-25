@@ -40,9 +40,9 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 
 %global upstream_version    6.6
 %global upstream_sublevel   0
-%global devel_release       143
+%global devel_release       144
 %global maintenance_release .0.0
-%global pkg_release         .126
+%global pkg_release         .127
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1130,6 +1130,155 @@ fi
 %endif
 
 %changelog
+* Wed Mar 25 2026 Li Nan <linan122@huawei.com> - 6.6.0-144.0.0.127
+- !21367 ub: udma: bugfix related to jfr id.
+- !21356 ub: ubase: Improving the reliability of CtrlQ and fasten reboot
+- !21357 urma: fix add obj type compile error
+- ub: udma: bugfix related to jfr id.
+- urma: fix add obj type compile error
+- ub: ubase: optimized reboot time required
+- !21350 urma: add obj type in ubcore delete uobj error
+- !21343 urma: support ubp methods
+- !21351  arm64: fix compile error if CONFIG_ARCH_HAS_COPY_MC not enabled
+- urma: support ubp methods;
+- !21320 urma: decrease session creation max timeout
+- !21323 urma: tp reuse in RC transmode
+- !21319 urma: remove legacy bonding dev create/delete
+- !21342 iommu/ummu: Optimize resource management and eliminate redundant interfaces
+- ub: ubase: Improving the reliability of CtrlQ.
+- arm64: fix compile error if CONFIG_ARCH_HAS_COPY_MC not enabled
+- urma: add obj type in ubcore delete uobj error
+- urma: Kernel-mode file for tp reuse in RC transmode
+- iommu/ummu-core: Delete the redundant fields of struct ummu_mpam.
+- ub:ubfi: Delete device load debug logs
+- iommu/ummu-core: Fix kref imbalance in VMA split scenario
+- iommu/ummu-core: Prevent FREE_TID while mmap is active
+- iommu/ummu: Add deprecation markers for ummu SVA APIs
+- !21324 mfs: fix mfsd_prefetch.cpp compile error
+- !21303 net/ipv4:scmtcp: fix scmtcp_sk_recvmsg() return incorrect fds due to RLIMIT_NOFILE
+- !20936 gmem: fix several issues
+- !21267 drivers/ub/sentry: set the priority to prevent machine being hung up when the load is heavy
+- !21333 v4  hugetlb: drain pcp for movable zone before alloc
+- drivers/ub/sentry: set the priority
+- hugetlb: drain pcp for movable zone before alloc
+- !21325  mm/hugetlb: fix memory offline failure due to hwpoisoned file hugetlb
+- gmem: only create vma->vm_obj when peer_va_alloc_fixed return true
+- gmem: check vma->vm_obj in vm_object_split to avoid NULL ptr deference
+- gmem: hold mmap_read lock while executing gmem_unmap_region
+- gmem: Fix a potential double free in exit_mm() by reordering the intialization of mm->gm_as in dup_mm()
+- gmem: fix hmemcpy src/dest conflict deadlock under concurrency
+- gmem: fix NULL ptr deference in vm_object_merge
+- mm/hugetlb: fix memory offline failure due to hwpoisoned file hugetlb
+- mfs: fix mfsd_prefetch.cpp compile error
+- !21310 CCA: Add the RSI interface for obtaining the device certificate.
+- urma: remove legacy bonding dev create/delete
+- urma: Decrease session creation max timeout
+- !21316 ub: udma: Move the request for RC context from UDMA to UBASE
+- net/ipv4:scmtcp: fix scmtcp_sk_recvmsg() return incorrect fds due to RLIMIT_NOFILE
+- ub: ubase: Move the request for RC context from UDMA to UBASE
+- !19936 [Intel-SIG]: sched/topology: Fix sched domain build error for GNR, CWF in SNC-3 mode
+- !21302 [OLK-6.6]:update patches for sw64 architecture
+- ub: udma: bugfix related to deactivate tp.
+- ub: udma: bugfix related to jetty group.
+- !21311  mm/shrinker: Implementation of register_shrinker() and unregister_shrinker()
+- !21312 urma: support remove ubagg & uburma ko
+- !21223 kvm: add skip vmovp feature support
+- CCA: Add the RSI interface for obtaining the device certificate.
+- urma: support remove ubagg & uburma ko
+- KVM: arm64: vgic-v4: Elide VMOVP on vCPU scheduling within same affinity group
+- !21276 ub/ubdevshm: Fix some issues
+- !21292 [OLK-6.6][linux-6.6.y sync] Backport 6.6.115-6.6.116 LTS Patches
+- !21309 ub:ub_fwctl:Modify the query to address issues that do not meet expectations
+- ub/ubmem-mmu: Fix some issues
+- ub/ubmempfd: Add module author
+- ub/ubdevshm: Fix some issues
+- mm/shrinker: Implementation of register_shrinker() and unregister_shrinker()
+- gpio: regmap: Fix memleak in error path in gpio_regmap_register()
+- perf: sched: Fix perf crash with new is_user_task() helper
+- ub:ub_fwctl:Modify the statistical port link up/down to only count 10 times
+- ub:ub_fwctl:When modifying the link information of a query port, verify non-existent ports
+- !21307 ub: ubase&unic: Stability and Functionality Fixes Collection
+- net: unic: correct DMA direction for TX path
+- net: unic: Fix the bug that could cause nconsistent resource state or double-free
+- net: unic: optimize MAC address deletion to avoid sleeping in spinlock
+- ub: ubase: Resolve integer wraparound
+- ub: ubase: Resolve cache coherence and set smp_rmb
+- ub: ubase&unic: adjust the encoding format of the ubase&unic driver.
+- ub: ubase: Support udma get ue msg info.
+- net: unic: The FPGA and EVB compilation macros are deleted from the unic driver.
+- ub: ubase: The debugfs function supports querying the Ethernet port rate.
+- sw64: adapt arch_tlbbatch_add_pending according to upstream
+- sw64: fix the compilation error when CONFIG_DEBUG_VIRTUAL is enabled
+- sw64: add support for batched TLB flushing during unmap
+- sw64: fix the parameter passing logic of memblock_mark_nomap
+- sw64: add HUGE_VMAP support for c4
+- sw64: define get_cycles macro
+- sw64: cpuidle: refine C6 state stability
+- sw64: add barriers and tlb flush for set_atc
+- sw64: adapt kernel page table for kdump
+- sw64: adapt kernel page table for memory hotplug
+- sw64: set PTBR_SYS before accessing vmalloc area
+- sw64: set execute permission for virtual machine's hmcode text section
+- sw64: adjust the marking and definitions of some kernel mapping functions
+- sw64: adapt kernel page table for S4
+- sw64: fix an inappropriate lock in __set_memory
+- sw64: enable kernel page table
+- sw64: use ioremap to map IO address in functions like __get_cpu_nums()
+- sw64: move non-boot core's kernel page table enabling logic to hmcode
+- sw64: use ioremap to map IO address
+- sw64: map legacy I/O to K segment
+- sw64: setup early_ioremap
+- sw64: reset ATC for kvm
+- sw64: setup mapping for efi_mm
+- sw64: set protection for kernel page table
+- sw64: modify codes with fixmap
+- sw64: map the early and the final page table
+- sw64: add fixmap support
+- sw64: fix mmap_base exceeding Java assertion address
+- sw64: add memb before/after atomic
+- sw64: add EDAC support with dynamic node and MC detection
+- sw64: fix: getcpu passed a null pointer error
+- sw64: iommu: refactor iommu v2 initialization
+- sw64: cache: fix shared_cpu_map when PPTT is invalid
+- sw64: add alternative runtime patching
+- sw64: pci: fix IO_BASE if numa_off
+- sw64: use ioremap to map spaces for cpufreq and S3
+- sw64: pci: add sunway pci controller for Command Completed errata
+- sw64: add definitions for kernel-required CPU capabilities
+- sw64: kvm: add qemu-gdb watchpoint support
+- sw64: kvm: fix srcu lock leak in pv steal time
+- gpio: idio-16: Define fixed direction of the GPIO lines
+- gpio: regmap: add the .fixed_direction_output configuration parameter
+- gpio: regmap: Allow to allocate regmap-irq device
+- bits: introduce fixed-type GENMASK_U*()
+- bits: add comments and newlines to #if, #else and #endif directives
+- xhci: dbc: fix bogus 1024 byte prefix if ttyDBC read races with stall event
+- xhci: dbc: Avoid event polling busyloop if pending rx transfers are inactive.
+- xhci: dbc: Improve performance by removing delay in transfer event polling.
+- xhci: dbc: Allow users to modify DbC poll interval via sysfs
+- xhci: dbc: poll at different rate depending on data transfer activity
+- serial: sc16is7xx: reorder code to remove prototype declarations
+- serial: sc16is7xx: remove unused to_sc16is7xx_port macro
+- selftests: mptcp: join: mark 'delete re-add signal' as skipped if not supported
+- selftests: mptcp: disable add_addr retrans in endpoint_tests
+- arch: Add the macro COMPILE_OFFSETS to all the asm-offsets.c
+- btrfs: use smp_mb__after_atomic() when forcing COW in create_pending_snapshot()
+- btrfs: use level argument in log tree walk callback replay_one_buffer()
+- btrfs: always drop log root tree reference in btrfs_replay_log()
+- btrfs: scrub: replace max_t()/min_t() with clamp() in scrub_throttle_dev_io()
+- btrfs: zoned: refine extent allocator hint selection
+- btrfs: zoned: return error from btrfs_zone_finish_endio()
+- EDAC/mc_sysfs: Increase legacy channel support to 16
+- x86/bugs: Fix reporting of LFENCE retpoline
+- x86/bugs: Report correct retbleed mitigation status
+- perf: Skip user unwind if the task is a kernel thread
+- perf: Have get_perf_callchain() return NULL if crosstask and user are set
+- perf: Use current->flags & PF_KTHREAD|PF_USER_WORKER instead of current->mm == NULL
+- audit: record fanotify event regardless of presence of rules
+- sched/topology,x86: Fix build warning
+- sched/topology: Fix sched domain build error for GNR, CWF in SNC-3 mode
+- sched: Create architecture specific sched domain distances
+
 * Tue Mar 24 2026 zhangqiumiao <zhangqiumiao1@h-partners.com> - 6.6.0-143.0.0.126
 - fix build failure with 64K page
 

@@ -12,7 +12,7 @@
 
 %global KernelVer %{version}-%{release}.%{_target_cpu}
 
-%global hulkrelease 2603.2.0
+%global hulkrelease 2603.3.0
 
 %define with_patch 1
 
@@ -32,7 +32,7 @@
 
 Name:	 kernel
 Version: 4.19.90
-Release: %{hulkrelease}.0365
+Release: %{hulkrelease}.0366
 Summary: Linux Kernel
 License: GPLv2
 URL:	 http://www.kernel.org/
@@ -849,6 +849,10 @@ fi
 %endif
 
 %changelog
+
+* Wed Mar 25 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2603.3.0.0366
+- !21330  sched/cputime: Fix time overflow in cputime_adjust()
+- sched/cputime: Fix time overflow in cputime_adjust()
 
 * Wed Mar 11 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2603.2.0.0365
 - !21158  PCI: Fix AB-BA deadlock between aer_isr() and device_shutdown()

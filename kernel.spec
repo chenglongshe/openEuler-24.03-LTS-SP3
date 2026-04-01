@@ -12,7 +12,7 @@
 
 %global KernelVer %{version}-%{release}.%{_target_cpu}
 
-%global hulkrelease 2603.3.0
+%global hulkrelease 2604.1.0
 
 %define with_patch 1
 
@@ -32,7 +32,7 @@
 
 Name:	 kernel
 Version: 4.19.90
-Release: %{hulkrelease}.0366
+Release: %{hulkrelease}.0367
 Summary: Linux Kernel
 License: GPLv2
 URL:	 http://www.kernel.org/
@@ -849,6 +849,10 @@ fi
 %endif
 
 %changelog
+
+* Wed Apr 01 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2604.1.0.0367
+- !21397  RDMA/umad: Reject negative data_len in ib_umad_write
+- RDMA/umad: Reject negative data_len in ib_umad_write
 
 * Wed Mar 25 2026 huwentao <huwentao19@h-partners.com> - 4.19.90-2603.3.0.0366
 - !21330  sched/cputime: Fix time overflow in cputime_adjust()

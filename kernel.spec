@@ -9,9 +9,9 @@
 
 %global upstream_version    5.10
 %global upstream_sublevel   0
-%global devel_release       306
+%global devel_release       307
 %global maintenance_release .0.0
-%global pkg_release         .209
+%global pkg_release         .210
 
 %define with_debuginfo 1
 # Do not recompute the build-id of vmlinux in find-debuginfo.sh
@@ -927,6 +927,31 @@ fi
 %endif
 
 %changelog
+* Wed Apr 01 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-307.0.0.210
+- !21428  RDMA/umad: Reject negative data_len in ib_umad_write
+- !21420 v3  CVE-2026-23352
+- !21383  fat: avoid parent link count underflow in rmdir
+- !21435 Fix CVE-2026-23388
+- !21392  ext4: fix memory leak in ext4_ext_shift_extents()
+- !21385  ext4: fix dirtyclusters double decrement on fs shutdown
+- !21384  ext4: don't set EXT4_GET_BLOCKS_CONVERT when splitting before submitting I/O
+- Squashfs: check metadata block offset is within range
+- RDMA/umad: Reject negative data_len in ib_umad_write
+- !21404  fix queue start/stop imbalance under race
+- x86/efi: efi_unmap_boot_services: fix calculation of ranges_to_free size
+- x86/efi: defer freeing of boot services memory
+- dm: fix queue start/stop imbalance under remove/resume races
+- dm: fix queue start/stop imbalance under suspend/load/resume races
+- ext4: fix memory leak in ext4_ext_shift_extents()
+- ext4: fix dirtyclusters double decrement on fs shutdown
+- ext4: don't set EXT4_GET_BLOCKS_CONVERT when splitting before submitting I/O
+- fat: avoid parent link count underflow in rmdir
+- !21376 spi: hisi-kunpeng: Fixed the wrong debugfs node name in hisi_spi debugfs initialization
+- spi: hisi-kunpeng: Fixed the wrong debugfs node name in hisi_spi debugfs initialization
+- Revert "Fixed the wrong debugfs node name in hisi_spi debugfs initialization"
+- !21321  nfs: return EISDIR on nfs3_proc_create if d_alias is a dir
+- nfs: return EISDIR on nfs3_proc_create if d_alias is a dir
+
 * Tue Mar 24 2026 Tengda Wu <wutengda2@huawei.com> - 5.10.0-306.0.0.209
 - !21336  arm64/mpam: Add nrdy latency to mbw_rdmon.
 - arm64/mpam: Add nrdy latency to mbw_rdmon.

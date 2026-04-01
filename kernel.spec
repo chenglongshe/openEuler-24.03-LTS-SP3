@@ -45,9 +45,9 @@ rm -f test_openEuler_sign.ko test_openEuler_sign.ko.sig
 
 %global upstream_version    6.6
 %global upstream_sublevel   0
-%global devel_release       144
+%global devel_release       145
 %global maintenance_release .0.0
-%global pkg_release         .139
+%global pkg_release         .140
 
 %global openeuler_lts       1
 %global openeuler_major     2403
@@ -1106,6 +1106,569 @@ fi
 %endif
 
 %changelog
+* Wed Apr 01 2026 Li Nan <linan122@huawei.com> - 6.6.0-145.0.0.140
+- !21462 urma: Kernel-mode file for bugfix of kerf of tjetty
+- urma: Kernel-mode file for bugfix of kerf of tjetty
+- !21456  time/jiffies: Mark jiffies_64_to_clock_t() notrace
+- !21393 Fix CVE-2026-23268
+- !21446  i40e: Fix preempt count leak in napi poll tracepoint
+- !21441  ext4: fix generic/363 failure in iomap buffered I/O mode
+- !21200 ub/obmm: delay conti_clear_thread when conti_clear_memseg failed & minor bugfixes
+- !21450 Fix CVE-2026-23317
+- !21429 urma: add workqueue for well_know_jetty
+- !21439 urma: userctl fuction about fix mode.
+- !21458 urma: adjust log level to info for get_dev_name
+- !21425 urma: fix the double free issue of import_cb
+- !21408 urma: ipourma default sl configuration
+- urma: usrctrl function about fix mode.
+- urma: adjust log level to info for get_dev_name
+- !21436  bpf: Release module BTF IDR before module unload
+- !21440 v2  CVE-2026-23319
+- !21438  bpf: Fix stack-out-of-bounds write in devmap
+- time/jiffies: Mark jiffies_64_to_clock_t() notrace
+- !21426  RDMA/umad: Reject negative data_len in ib_umad_write
+- drm/vmwgfx: Return the correct value in vmw_translate_ptr functions
+- !21421 v3  CVE-2026-23352
+- !21380  perf: HiSilicon: Support uncore ITS PMU
+- !21379  drivers/perf: hisi: Add new function for HiSilicon MN PMU driver
+- !21391  quota: fix livelock between quotactl and freeze_super
+- !21390  ext4: fix dirtyclusters double decrement on fs shutdown
+- !21389  fat: avoid parent link count underflow in rmdir
+- !21388  ext4: don't set EXT4_GET_BLOCKS_CONVERT when splitting before submitting I/O
+- !21387  ext4: fix memory leak in ext4_ext_shift_extents()
+- !21386  blktrace: fix __this_cpu_read/write in preemptible context
+- !21434 Fix CVE-2026-23388
+- i40e: Fix preempt count leak in napi poll tracepoint
+- ub/obmm: delay conti_clear_thread when conti_clear_memseg failed
+- urma: add workqueue for well_know_jetty
+- ext4: zero post EOF partial block before iomap appending write
+- ext4: move pagecache_isize_extended() out of active handle
+- ext4: remove ctime/mtime update from ext4_alloc_file_blocks()
+- ext4: unify SYNC mode checks in fallocate paths
+- ext4: ensure zeroed partial blocks are persisted in SYNC mode
+- ext4: move zero partial block range functions out of active handle
+- ext4: pass allocate range as loff_t to ext4_alloc_file_blocks()
+- ext4: remove handle parameters from zero partial block functions
+- ext4: move ordered data handling out of ext4_block_do_zero_range()
+- ext4: rename ext4_block_zero_page_range() to ext4_block_zero_range()
+- ext4: factor out journalled block zeroing range
+- ext4: rename and extend ext4_block_truncate_page()
+- iomap: make zero range flush conditional on unwritten mappings
+- iomap: fix handling of dirty folios over unwritten extents
+- ub/obmm: minor bugfixes
+- bpf: Fix a UAF issue in bpf_trampoline_link_cgroup_shim
+- bpf: export bpf_link_inc_not_zero.
+- !21406 crypto: hisilicon/qm - support querying the hardware fault status through VFs
+- crypto: hisilicon/qm - support querying the hardware fault status through VFs
+- urma: ipourma default sl configuration
+- bpf: Fix stack-out-of-bounds write in devmap
+- bpf: Release module BTF IDR before module unload
+- Squashfs: check metadata block offset is within range
+- !21346 Revert "net: hns3: add sync command to sync io-pgtable"
+- !21372  nvme: fix memory allocation in nvme_pr_read_keys()
+- apparmor: fix unprivileged local user can do privileged policy management
+- !21423  nvme: fix admin queue leak on controller reset
+- !21422  scsi: target: Fix recursive locking in __configfs_open_file()
+- RDMA/umad: Reject negative data_len in ib_umad_write
+- !21402  CVE-2026-23296
+- !21403  fix queue start/stop imbalance under race
+- urma: fix the double free issue of bind_cb
+- nvme: fix admin queue leak on controller reset
+- scsi: target: Fix recursive locking in __configfs_open_file()
+- x86/efi: efi_unmap_boot_services: fix calculation of ranges_to_free size
+- x86/efi: defer freeing of boot services memory
+- !21405 Fix CVE-2025-71239
+- !21398 drivers/ub/sentry: skip memory_failure if pfn is 0x0
+- !21410 urma: disallow user-mode calls for some ubagg userctl ops
+- !21371 urma: remote all logic device when set dev ns
+- urma: disallow user-mode calls for some ubagg userctl ops
+- !21109 filemap: restrict pagecache to non-cpuless NUMA nodes
+- drivers/ub/sentry: skip memory_failure if pfn is 0x0
+- !21314 [OLK-6.6][linux-6.6.y sync] Backport 6.6.116-6.6.117 LTS Patches
+- audit: add fchmodat2() to change attributes class
+- urma: remote all logic device when set dev ns
+- !21348 uvb: support communication in VM
+- !21378 net/ipv4:scmtcp: fix no dmi_uuid in VM
+- dm: fix queue start/stop imbalance under remove/resume races
+- dm: fix queue start/stop imbalance under suspend/load/resume races
+- scsi: core: Fix error handling for scsi_alloc_sdev()
+- scsi: core: Fix refcount leak for tagset_refcnt
+- uvb: support communication in VM
+- !21313  bpf, arm64: Force 8-byte alignment for JIT buffer to prevent atomic tearing
+- !21334  prevent SEA storms on critical RAS
+- !21375 urma: Kernel-mode file for tp reuse in RC transmode
+- urma: Kernel-mode file for tp reuse in RC transmode and bugfix of uburma and add tp_state
+- quota: fix livelock between quotactl and freeze_super
+- ext4: fix dirtyclusters double decrement on fs shutdown
+- fat: avoid parent link count underflow in rmdir
+- ext4: don't set EXT4_GET_BLOCKS_CONVERT when splitting before submitting I/O
+- ext4: fix memory leak in ext4_ext_shift_extents()
+- blktrace: fix __this_cpu_read/write in preemptible context
+- !21354  media: dvb-core: fix wrong reinitialization of ringbuffer on reopen
+- perf: HiSilicon: Support uncore ITS PMU
+- drivers/perf: hisi: Add new function for HiSilicon MN PMU driver
+- net/ipv4:scmtcp: fix no dmi_uuid in VM
+- !21355  perf: Fix __perf_event_overflow() vs perf_remove_from_context() race
+- !21249  arm64/xcall: add research papers reference in file headers
+- !21322  nfs: return EISDIR on nfs3_proc_create if d_alias is a dir
+- !21369 drivers/ub/sentry: add some log for event report
+- mm/filemap: restrict pagecache to non-cpuless NUMA nodes
+- mm/mempolicy: add mpol_update_interleave_stats() helper
+- !21328 genirq: Get rid of global lock in irq_do_set_affinity()
+- !21282 spi: hisi-kunpeng: Fixed the wrong debugfs node name in hisi_spi debugfs initialization
+- nvme: fix memory allocation in nvme_pr_read_keys()
+- !21339 iommu: Revert to using .domain_alloc_user without kvm parameter
+- spi: hisi-kunpeng: Fixed the wrong debugfs node name in hisi_spi debugfs initialization
+- Revert "Fixed the wrong debugfs node name in hisi_spi debugfs initialization"
+- drivers/ub/sentry: add some log for event report
+- perf: Fix __perf_event_overflow() vs perf_remove_from_context() race
+- media: dvb-core: fix wrong reinitialization of ringbuffer on reopen
+- iommu: Revert to using .domain_alloc_user without kvm parameter
+- Revert "net: hns3: add sync command to sync io-pgtable"
+- regulator: fixed: Rely on the core freeing the enable GPIO
+- net/mlx5e: Fix validation logic in rate limiting
+- drm/amdgpu: fix cyan_skillfish2 gpu info fw handling
+- ntfs3: init run lock for extend inode
+- scsi: ufs: host: mediatek: Require CONFIG_PM
+- wifi: rtw88: limit indirect IO under powered off for RTL8822CS
+- pinctrl: keembay: fix double free in keembay_build_functions()
+- block: fix comment for op_is_zone_mgmt() to include RESET_ALL
+- mptcp: schedule rtx timer only after pushing data
+- ACPI: HMAT: Remove register of memory node for generic target
+- mm/memory-tier: fix abstract distance calculation overflow
+- mm/truncate: unmap large folio on split failure
+- mm: memcg: change flush_next_time to flush_last_time
+- mm: memcg: add per-memcg zswap writeback stat
+- scsi: ufs: ufs-pci: Set UFSHCD_QUIRK_PERFORM_LINK_STARTUP_ONCE for Intel ADL
+- scsi: ufs: core: Add a quirk to suppress link_startup_again
+- scsi: ufs: core: Add a quirk for handling broken LSDBS field in controller capabilities register
+- scsi: ufs: core: Add UFSHCD_QUIRK_KEYS_IN_PRDT
+- scsi: ufs: core: Add fill_crypto_prdt variant op
+- scsi: ufs: core: Add UFSHCD_QUIRK_BROKEN_CRYPTO_ENABLE
+- scsi: ufs: core: fold ufshcd_clear_keyslot() into its caller
+- scsi: ufs: core: Add UFSHCD_QUIRK_CUSTOM_CRYPTO_PROFILE
+- f2fs: fix to avoid overflow while left shift operation
+- mm, percpu: do not consider sleepable allocations atomic
+- iommufd: Don't overflow during division for dirty tracking
+- btrfs: ensure no dirty metadata is written back for an fs with errors
+- Revert "perf dso: Add missed dso__put to dso__load_kcore"
+- selftests: mptcp: connect: trunc: read all recv data
+- selftests: mptcp: join: rm: set backup flag
+- selftests: mptcp: connect: fix fallback note due to OoO
+- pmdomain: samsung: plug potential memleak during probe
+- btrfs: do not update last_log_commit when logging inode due to a new name
+- btrfs: scrub: put bio after errors in scrub_raid56_parity_stripe()
+- EDAC/altera: Use INTTEST register for Ethernet and USB SBE injection
+- EDAC/altera: Handle OCRAM ECC enable after warm reset
+- LoongArch: Use physical addresses for CSR_MERRENTRY/CSR_TLBRENTRY
+- selftests/user_events: fix type cast for write_index packed member in perf_test
+- x86/microcode/AMD: Add Zen5 model 0x44, stepping 0x1 minrev
+- spi: Try to get ACPI GPIO IRQ earlier
+- smb: client: fix cifs_pick_channel when channel needs reconnect
+- ALSA: usb-audio: Fix potential overflow of PCM transfer buffer
+- mmc: sdhci-of-dwcmshc: Change DLL_STRBIN_TAPNUM_DEFAULT to 0x4
+- mm/mm_init: fix hash table order logging in alloc_large_system_hash()
+- wifi: mac80211: reject address change while connecting
+- selftests/tracing: Run sample events to clear page cache events
+- LoongArch: Let {pte,pmd}_modify() record the status of _PAGE_DIRTY
+- LoongArch: Use correct accessor to read FWPC/MWPC
+- dma-mapping: benchmark: Restore padding to ensure uABI remained consistent
+- strparser: Fix signed/unsigned mismatch bug
+- ksmbd: close accepted socket when per-IP limit rejects connection
+- gcov: add support for GCC 15
+- KVM: SVM: Mark VMCB_LBR dirty when MSR_IA32_DEBUGCTLMSR is updated
+- HID: uclogic: Fix potential memory leak in error path
+- ARM: dts: BCM53573: Fix address of Luxul XAP-1440's Ethernet PHY
+- HID: hid-ntrig: Prevent memory leak in ntrig_report_version()
+- ARM: dts: imx51-zii-rdu1: Fix audmux node names
+- arm64: dts: rockchip: Set correct pinctrl for I2S1 8ch TX on odroid-m1
+- mtd: onenand: Pass correct pointer to IRQ handler
+- Bluetooth: hci_sync: fix double free in 'hci_discovery_filter_clear()'
+- lib/crypto: arm/curve25519: Disable on CPU_BIG_ENDIAN
+- irqchip/riscv-intc: Add missing free() callback in riscv_intc_domain_ops
+- acpi/hmat: Fix lockdep warning for hmem_register_resource()
+- base/node / ACPI: Enumerate node access class for 'struct access_coordinate'
+- acpi: numa: Add setting of generic port system locality attributes
+- acpi: Break out nesting for hmat_parse_locality()
+- acpi: numa: Add genport target allocation to the HMAT parsing
+- acpi: numa: Create enum for memory_target access coordinates indexing
+- base/node / acpi: Change 'node_hmem_attrs' to 'access_coordinates'
+- ALSA: usb-audio: Fix NULL pointer dereference in snd_usb_mixer_controls_badd
+- NFSv4: Fix an incorrect parameter when calling nfs4_call_sync()
+- NFS: sysfs: fix leak when nfs_client kobject add fails
+- pnfs: Set transport security policy to RPC_XPRTSEC_NONE unless using TLS
+- NFS: enable nconnect for RDMA
+- pnfs: Fix TLS logic in _nfs4_pnfs_v4_ds_connect()
+- ASoC: tas2781: fix getting the wrong device number
+- ASoC: codecs: va-macro: fix resource leak in probe error path
+- ASoC: cs4271: Fix regulator leak on probe failure
+- regulator: fixed: fix GPIO descriptor leak on register failure
+- acpi,srat: Fix incorrect device handle check for Generic Initiator
+- cifs: Fix uncached read into ITER_KVEC iterator
+- cifs: stop writeback extension when change of size is detected
+- Bluetooth: L2CAP: export l2cap_chan_hold for modules
+- ACPI: CPPC: Limit perf ctrs in PCC check only to online CPUs
+- ACPI: CPPC: Check _CPC validity for only the online CPUs
+- hsr: Fix supervision frame sending on HSRv0
+- virtio-net: fix incorrect flags recording in big mode
+- net_sched: limit try_bulk_dequeue_skb() batches
+- net/mlx5e: Fix potentially misleading debug message
+- net/mlx5e: Fix wraparound in rate limiting for values above 255 Gbps
+- net/mlx5e: Fix maxrate wraparound in threshold between units
+- net: sched: act_ife: initialize struct tc_ife to fix KMSAN kernel-infoleak
+- net: sched: act_connmark: initialize struct tc_ife to fix kernel leak
+- net_sched: act_connmark: use RCU in tcf_connmark_dump()
+- wifi: mac80211: skip rate verification for not captured PSDUs
+- net: mdio: fix resource leak in mdiobus_register_device()
+- net/handshake: Fix memory leak in tls_handshake_accept()
+- net/smc: fix mismatch between CLC header and proposal
+- Bluetooth: 6lowpan: Don't hold spin lock over sleeping functions
+- Bluetooth: 6lowpan: fix BDADDR_LE vs ADDR_LE_DEV address type confusion
+- Bluetooth: 6lowpan: reset link-local header on ipv6 recv path
+- Bluetooth: btusb: reorder cleanup in btusb_disconnect to avoid UAF
+- net: fec: correct rx_bytes statistic for the case SHIFT16 is set
+- selftests: net: local_termination: Wait for interfaces to come up
+- wifi: ath11k: zero init info->status in wmi_process_mgmt_tx_comp()
+- ASoC: max98090/91: fixed max98091 ALSA widget powering up/down
+- smb/server: fix possible refcount leak in smb2_sess_setup()
+- smb/server: fix possible memory leak in smb2_read()
+- NFS: check if suid/sgid was cleared after a write as needed
+- HID: quirks: avoid Cooler Master MM712 dongle wakeup bug
+- NFS4: Fix state renewals missing after boot
+- drm/amdgpu: Fix NULL pointer dereference in VRAM logic for APU devices
+- drm/amd/pm: Disable MCLK switching on SI at high pixel clocks
+- riscv: acpi: avoid errors caused by probing DT devices when ACPI is used
+- RISC-V: clear hot-unplugged cores from all task mm_cpumasks to avoid rfence errors
+- compiler_types: Move unused static inline functions warning to W=2
+- iommufd: Make vfio_compat's unmap succeed if the range is already empty
+- smb: client: fix refcount leak in smb2_set_path_attr
+- drm/i915: Fix conversion between clock ticks and nanoseconds
+- drm/i915: Avoid lock inversion when pinning to GGTT on CHV/BXT+VTD
+- selftests: netdevsim: set test timeout to 10 minutes
+- riscv: stacktrace: fix backtracing through exceptions
+- drm/amd/display: Fix black screen with HDMI outputs
+- drm/amdgpu: Fix function header names in amdgpu_connectors.c
+- extcon: adc-jack: Cleanup wakeup source only if it was enabled
+- scsi: ufs: ufs-pci: Fix S0ix/S3 for Intel controllers
+- x86/microcode/AMD: Add more known models to entry sign checking
+- drm/amd/display: Enable mst when it's detected but yet to be initialized
+- net: bridge: fix MST static key usage
+- lan966x: Fix sleeping in atomic context
+- net: dsa: microchip: Fix reserved multicast address table programming
+- net/mlx5e: SHAMPO, Fix skb size check for 64K pages
+- net/mlx5e: Fix return value in case of module EEPROM read error
+- net/mlx5e: Use extack in get module eeprom by page callback
+- wifi: mac80211_hwsim: Limit destroy_on_close radio removal to netgroup
+- net: dsa: b53: stop reading ARL entries if search is done
+- net: dsa: b53: fix enabling ip multicast
+- net: dsa: b53: fix resetting speed and pause on forced link
+- net: vlan: sync VLAN features with lower device
+- selftests: netdevsim: Fix ethtool-coalesce.sh fail by installing ethtool-common.sh
+- netdevsim: add Makefile for selftests
+- selftests/net: use destination options instead of hop-by-hop
+- selftests/net: fix GRO coalesce test and add ext header coalesce tests
+- selftests/net: fix out-of-order delivery of FIN in gro:tcp test
+- net: dsa: tag_brcm: legacy: fix untagged rx on unbridged ports for bcm63xx
+- Bluetooth: btrtl: Fix memory leak in rtlbt_parse_firmware_v2()
+- riscv: ptdump: use seq_puts() in pt_dump_seq_puts() macro
+- riscv: stacktrace: Disable KASAN checks for non-current tasks
+- riscv: Improve exception and system call latency
+- net: libwx: fix device bus LAN ID
+- ALSA: hda/realtek: Audio disappears on HP 15-fc000 after warm boot again
+- ceph: refactor wake_up_bit() pattern of calling
+- ceph: add checking of wait_for_completion_killable() return value
+- ASoC: meson: aiu-encoder-i2s: fix bit clock polarity
+- kbuild: uapi: Strip comments before size type check
+- rtc: pcf2127: fix watchdog interrupt mask on pcf2131
+- tools: lib: thermal: use pkg-config to locate libnl3
+- tools: lib: thermal: don't preserve owner in install
+- tools bitmap: Add missing asm-generic/bitsperlong.h include
+- scsi: ufs: core: Include UTP error in INT_FATAL_ERRORS
+- 9p: sysfs_init: don't hardcode error to ENOMEM
+- cpufreq: tegra186: Initialize all cores to max frequencies
+- 9p: fix /sys/fs/9p/caches overwriting itself
+- NTB: epf: Allow arbitrary BAR mapping
+- clk: ti: am33xx: keep WKUP_DEBUGSS_CLKCTRL enabled
+- clk: at91: clk-sam9x60-pll: force write to PLL_UPDT register
+- clk: at91: clk-master: Add check for divide by 3
+- ARM: at91: pm: save and restore ACR during PLL disable/enable
+- rtc: pcf2127: clear minute/second interrupt
+- clk: sunxi-ng: sun6i-rtc: Add A523 specifics
+- um: Fix help message for ssl-non-raw
+- fs/hpfs: Fix error code for new_inode() failure in mkdir/create/mknod/symlink
+- btrfs: mark dirty extent range for out of bound prealloc extents
+- RDMA/irdma: Set irdma_cq cq_num field during CQ create
+- RDMA/irdma: Remove unused struct irdma_cq fields
+- RDMA/irdma: Fix SD index calculation
+- ACPICA: Update dsmethod.c to get rid of unused variable warning
+- char: misc: restrict the dynamic range to exclude reserved minors
+- smb: client: transport: avoid reconnects triggered by pending task work
+- ksmbd: use sock_create_kern interface to create kernel socket
+- orangefs: fix xattr related buffer overflow...
+- page_pool: Clamp pool size to max 16K pages
+- 6pack: drop redundant locking and refcounting
+- exfat: limit log print for IO error
+- ALSA: usb-audio: add mono main switch to Presonus S1824c
+- Bluetooth: SCO: Fix UAF on sco_conn_free
+- Bluetooth: btusb: Check for unexpected bytes when defragmenting HCI frames
+- net: macb: avoid dealing with endianness in macb_set_hwaddr()
+- arm64: openeuler_defconfig: enable ras critical related configs by default
+- rseq: avoid memory access during rseq_get_rseq_cs if task facing critical RAS
+- futex: avoid memory access during exit_robust_list if task facing critical RAS
+- mm: avoid memory access during __access_remote_vm if task facing critical RAS
+- coredump: skip coredump during critical error if task facing critical RAS
+- exit: terminate process on critical RAS events to prevent further damage
+- ACPI: APEI: Add MMF_RAS_CRITICAL to mark critical RAS scenarios in mm struct
+- ACPI: APEI: Add vendor specific error info handling for ARM Processor
+- mm: memory_failure: fix UAF in memory_failure_cb
+- genirq: Get rid of global lock in irq_do_set_affinity()
+- nfs: return EISDIR on nfs3_proc_create if d_alias is a dir
+- ASoC: tlv320aic3x: Fix class-D initialization for tlv320aic3007
+- ASoC: stm32: sai: manage context in set_sysclk callback
+- amd/amdkfd: resolve a race in amdgpu_amdkfd_device_fini_sw
+- ext4: increase IO priority of fastcommit
+- accel/habanalabs/gaudi2: read preboot status after recovering from dirty state
+- accel/habanalabs: return ENOMEM if less than requested pages were pinned
+- scsi: mpt3sas: Add support for 22.5 Gbps SAS link rate
+- accel/habanalabs/gaudi2: fix BMON disable configuration
+- scsi: libfc: Fix potential buffer overflow in fc_ct_ms_fill()
+- net: bridge: Install FDB for bridge MAC on VLAN 0
+- NFSv4.1: fix mount hang after CREATE_SESSION failure
+- NFSv4: handle ERR_GRACE on delegation recalls
+- drm/amd/display: Add AVI infoframe copy in copy_stream_update_to_stream
+- wifi: ath12k: Increase DP_REO_CMD_RING_SIZE to 256
+- remoteproc: qcom: q6v5: Avoid handling handover twice
+- PCI/PM: Skip resuming to D0 if device is disconnected
+- vfio: return -ENOTTY for unsupported device feature
+- sparc64: fix prototypes of reads[bwl]()
+- sparc/module: Add R_SPARC_UA64 relocation handling
+- r8169: set EEE speed down ratio to 1
+- net: intel: fm10k: Fix parameter idx set but not used
+- wifi: ath10k: Fix connection after GTK rekeying
+- iommu/vt-d: Replace snprintf with scnprintf in dmar_latency_snapshot()
+- net: ethernet: microchip: sparx5: make it selectable for ARCH_LAN969X
+- net: phy: clear link parameters on admin link down
+- ASoC: qcom: sc8280xp: explicitly set S16LE format in sc8280xp_be_hw_params_fixup()
+- jfs: fix uninitialized waitqueue in transaction manager
+- jfs: Verify inode mode when loading from disk
+- ipv6: np->rxpmtu race annotation
+- f2fs: fix infinite loop in __insert_extent_tree()
+- usb: xhci: plat: Facilitate using autosuspend for xhci plat devices
+- usb: mon: Increase BUFF_MAX to 64 MiB to support multi-MB URBs
+- allow finish_no_open(file, ERR_PTR(-E...))
+- scsi: lpfc: Define size of debugfs entry for xri rebalancing
+- scsi: lpfc: Remove ndlp kref decrement clause for F_Port_Ctrl in lpfc_cleanup
+- scsi: lpfc: Check return status of lpfc_reset_flush_io_context during TGT_RESET
+- scsi: ufs: core: Disable timestamp functionality if not supported
+- selftests/Makefile: include $(INSTALL_DEP_TARGETS) in clean target to clean net/lib dependency
+- drm/amdgpu: reject gang submissions under SRIOV
+- HID: i2c-hid: Resolve touchpad issues on Dell systems during S4
+- ethernet: Extend device_get_mac_address() to use NVMEM
+- drm/amd/display: Disable VRR on DCE 6
+- drm/amd/display: Fix DVI-D/HDMI adapters
+- drm/amd: Avoid evicting resources at S5
+- drm/amdgpu: Use memdup_array_user in amdgpu_cs_wait_fences_ioctl
+- ALSA: serial-generic: remove shared static buffer
+- wifi: mt76: mt7996: Temporarily disable EPCS
+- wifi: mt76: mt7921: Add 160MHz beamformee capability for mt7922 device
+- net/cls_cgroup: Fix task_get_classid() during qdisc run
+- crypto: caam - double the entropy delay interval for retry
+- PCI: dwc: Verify the single eDMA IRQ in dw_pcie_edma_irq_verify()
+- crypto: sun8i-ce - remove channel timeout field
+- watchdog: s3c2410_wdt: Fix max_timeout being calculated larger
+- HID: asus: add Z13 folio to generic group for multitouch to work
+- selftests: Replace sleep with slowwait
+- eth: 8139too: Make 8139TOO_PIO depend on !NO_IOPORT_MAP
+- selftests: Disable dad for ipv6 in fcnal-test.sh
+- x86/kvm: Prefer native qspinlock for dedicated vCPUs irrespective of PV_UNHALT
+- netfilter: nf_reject: don't reply to icmp error messages
+- selftests: traceroute: Use require_command()
+- media: redrat3: use int type to store negative error codes
+- selftests: net: replace sleeps in fcnal-test with waits
+- net: sh_eth: Disable WoL if system can not suspend
+- phy: rockchip: phy-rockchip-inno-csidphy: allow writes to grf register 0
+- phy: renesas: r8a779f0-ether-serdes: add new step added to latest datasheet
+- phy: cadence: cdns-dphy: Enable lower resolutions in dphy
+- wifi: mac80211: Fix HE capabilities element check
+- ntfs3: pretend $Extend records as regular files
+- scsi: ufs: host: mediatek: Disable auto-hibern8 during power mode changes
+- net: phy: marvell: Fix 88e1510 downshift counter errata
+- scsi: ufs: host: mediatek: Enhance recovery on hibernation exit failure
+- scsi: ufs: host: mediatek: Enhance recovery on resume failure
+- media: i2c: og01a1b: Specify monochrome media bus format instead of Bayer
+- media: ov08x40: Fix the horizontal flip control
+- char: Use list_del_init() in misc_deregister() to reinitialize list pointer
+- drm/msm: make sure to not queue up recovery more than once
+- usb: gadget: f_hid: Fix zero length packet transfer
+- drm/amdgpu: add support for cyan skillfish gpu_info
+- drm/amdgpu: don't enable SMU on cyan skillfish
+- drm/amd: add more cyan skillfish PCI ids
+- iommu/apple-dart: Clear stream error indicator bits for T8110 DARTs
+- iommu/amd: Skip enabling command/event buffers for kdump
+- smsc911x: add second read of EEPROM mac when possible corruption seen
+- net: call cond_resched() less often in __release_sock()
+- ALSA: usb-audio: apply quirk for MOONDROP Quark2
+- media: verisilicon: Explicitly disable selection api ioctls for decoders
+- media: adv7180: Only validate format in querystd
+- media: adv7180: Do not write format to device in set_fmt
+- media: adv7180: Add missing lock in suspend callback
+- net: nfc: nci: Increase NCI_DATA_TIMEOUT to 3000 ms
+- ipv6: Add sanity checks on ipv6_devconf.rpl_seg_enabled
+- drm/amdgpu: Allow kfd CRIU with no buffer objects
+- drm/msm/dsi/phy_7nm: Fix missing initial VCO rate
+- drm/msm/dsi/phy: Toggle back buffer resync after preparing PLL
+- dmaengine: dw-edma: Set status for callback_result
+- dmaengine: mv_xor: match alloc_wc and free_wc
+- dmaengine: sh: setup_xref error handling
+- ptp: Limit time setting of PTP clocks
+- scsi: pm8001: Use int instead of u32 to store error codes
+- crypto: qat - use kcalloc() in qat_uclo_map_objs_from_mof()
+- mips: lantiq: danube: rename stp node on EASY50712 reference board
+- mips: lantiq: xway: sysctrl: rename stp clock
+- mips: lantiq: danube: add missing device_type in pci node
+- mips: lantiq: danube: add model to EASY50712 dts
+- mips: lantiq: danube: add missing properties to cpu node
+- drm/amdgpu: Respect max pixel clock for HDMI and DVI-D (v2)
+- media: fix uninitialized symbol warnings
+- drm/amdkfd: Tie UNMAP_LATENCY to queue_preemption
+- drm/amdkfd: fix vram allocation failure for a special case
+- fuse: zero initialize inode private data
+- net: phy: fixed_phy: let fixed_phy_unregister free the phy_device
+- remoteproc: wkup_m3: Use devm_pm_runtime_enable() helper
+- extcon: adc-jack: Fix wakeup source leaks on device unbind
+- scsi: pm80xx: Fix race condition caused by static variables
+- scsi: mpi3mr: Fix controller init failure on fault during queue creation
+- rds: Fix endianness annotation for RDS_MPATH_HASH
+- ALSA: usb-audio: Add validation of UAC2/UAC3 effect units
+- PCI/P2PDMA: Fix incorrect pointer usage in devm_kfree() call
+- net: Call trace_sock_exceed_buf_limit() for memcg failure with SK_MEM_RECV.
+- net: stmmac: Correctly handle Rx checksum offload errors
+- net: When removing nexthops, don't call synchronize_net if it is not necessary
+- char: misc: Does not request module for miscdevice with dynamic minor
+- char: misc: Make misc_register() reentry for miscdevice who wants dynamic minor
+- usb: gadget: f_ncm: Fix MAC assignment NCM ethernet
+- iio: adc: imx93_adc: load calibrated values even calibration failed
+- iio: adc: spear_adc: mask SPEAR_ADC_STATUS channel and avg sample before setting register
+- drm/amdkfd: Handle lack of READ permissions in SVM mapping
+- drm/bridge: display-connector: don't set OP_DETECT for DisplayPorts
+- scsi: ufs: host: mediatek: Fix invalid access in vccqx handling
+- scsi: ufs: host: mediatek: Change reset sequence for improved stability
+- scsi: ufs: host: mediatek: Assign power mode userdata before FASTAUTO mode change
+- scsi: ufs: host: mediatek: Fix auto-hibern8 timer configuration
+- bridge: Redirect to backup port when port is administratively down
+- s390/pci: Use pci_uevent_ers() in PCI recovery
+- powerpc/eeh: Use result of error_detected() in uevent
+- ice: Don't use %pK through printk or tracepoints
+- net: stmmac: Check stmmac_hw_setup() in stmmac_resume()
+- x86/vsyscall: Do not require X86_PF_INSTR to emulate vsyscall
+- media: i2c: Kconfig: Ensure a dependency on HAVE_CLK for VIDEO_CAMERA_SENSOR
+- drm/tidss: Set crtc modesetting parameters with adjusted mode
+- drm/bridge: cdns-dsi: Don't fail on MIPI_DSI_MODE_VIDEO_BURST
+- drm/bridge: cdns-dsi: Fix REG_WAKEUP_TIME value
+- drm/tidss: Use the crtc_* timings when programming the HW
+- media: amphion: Delete v4l2_fh synchronously in .release()
+- media: pci: ivtv: Don't create fake v4l2_fh
+- drm/amdkfd: return -ENOTTY for unsupported IOCTLs
+- wifi: rtw88: sdio: use indirect IO for device registers before power-on
+- selftests/net: Ensure assert() triggers in psock_tpacket.c
+- selftests/net: Replace non-standard __WORDSIZE with sizeof(long) * 8
+- PCI: Disable MSI on RDC PCI to PCIe bridges
+- drm/nouveau: replace snprintf() with scnprintf() in nvkm_snprintbf()
+- drm/amdgpu/jpeg: Hold pg_lock before jpeg poweroff
+- drm/amd/pm: Use cached metrics data on arcturus
+- drm/amd/pm: Use cached metrics data on aldebaran
+- drm/amd/display: update dpp/disp clock from smu clock table
+- drm/amd/display: add more cyan skillfish devices
+- drm/amd/display: Increase AUX Intra-Hop Done Max Wait Duration
+- drm/amd/display: ensure committing streams is seamless
+- mfd: da9063: Split chip variant reading in two bus transactions
+- mfd: madera: Work around false-positive -Wininitialized warning
+- mfd: stmpe-i2c: Add missing MODULE_LICENSE
+- mfd: stmpe: Remove IRQ domain upon removal
+- tools/power x86_energy_perf_policy: Prefer driver HWP limits
+- tools/power x86_energy_perf_policy: Enhance HWP enable
+- tools/power x86_energy_perf_policy: Fix incorrect fopen mode usage
+- tools/cpupower: Fix incorrect size in cpuidle_state_disable()
+- hwmon: (dell-smm) Add support for Dell OptiPlex 7040
+- hwmon: (asus-ec-sensors) increase timeout for locking ACPI mutex
+- uprobe: Do not emulate/sstep original instruction when ip is changed
+- nvme: Use non zero KATO for persistent discovery connections
+- bpf: Clear pfmemalloc flag when freeing all fragments
+- riscv: bpf: Fix uninitialized symbol 'retval_off'
+- clocksource/drivers/vf-pit: Replace raw_readl/writel to readl/writel
+- spi: rpc-if: Add resume support for RZ/G3E
+- cpuidle: Fail cpuidle device registration if there is one already
+- bpftool: Fix -Wuninitialized-const-pointer warnings with clang >= 21
+- power: supply: qcom_battmgr: handle charging state change notifications
+- pmdomain: apple: Add "apple,t8103-pmgr-pwrstate"
+- tools/cpupower: fix error return value in cpupower_write_sysfs()
+- video: backlight: lp855x_bl: Set correct EPROM start for LP8556
+- tee: allow a driver to allocate a tee_device without a pool
+- ACPICA: dispatcher: Use acpi_ds_clear_operands() in acpi_ds_call_control_method()
+- mmc: sdhci-msm: Enable tuning for SDR50 mode for SD card
+- ARM: tegra: transformer-20: fix audio-codec interrupt
+- ARM: tegra: transformer-20: add missing magnetometer interrupt
+- soc/tegra: fuse: Add Tegra114 nvmem cells and fuse lookups
+- arm64: zynqmp: Revert usb node drive strength and slew rate for zcu106
+- irqchip/loongson-pch-lpc: Use legacy domain for PCH-LPC IRQ controller
+- hwmon: sy7636a: add alias
+- power: supply: sbs-charger: Support multiple devices
+- pinctrl: keembay: release allocated memory in detach path
+- hwmon: (sbtsi_temp) AMD CPU extended temperature range support
+- power: supply: qcom_battmgr: add OOI chemistry
+- ACPI: scan: Add Intel CVS ACPI HIDs to acpi_ignore_dep_ids[]
+- ACPI: PRM: Skip handlers with NULL handler_address or NULL VA
+- irqchip/gic-v2m: Handle Multiple MSI base IRQ Alignment
+- selftests/bpf: Upon failures, exit with code 1 in test_xsk.sh
+- arc: Fix __fls() const-foldability via __builtin_clzl()
+- cpufreq/longhaul: handle NULL policy in longhaul_exit
+- selftests/bpf: Fix bpf_prog_detach2 usage in test_lirc_mode2
+- irqchip/sifive-plic: Respect mask state when setting affinity
+- memstick: Add timeout to prevent indefinite waiting
+- mmc: host: renesas_sdhi: Fix the actual clock
+- pinctrl: single: fix bias pull up/down handling in pin_config_set
+- bpf: Don't use %pK through printk
+- spi: loopback-test: Don't use %pK through printk
+- soc: qcom: smem: Fix endian-unaware access of num_entries
+- soc: aspeed: socinfo: Add AST27xx silicon IDs
+- usb: gadget: f_fs: Fix epfile null pointer access after ep enable.
+- drm/sched: Fix race in drm_sched_entity_select_rq()
+- s390: Disable ARCH_WANT_OPTIMIZE_HUGETLB_VMEMMAP
+- sched/fair: Use all little CPUs for CPU-bound workloads
+- sched/pelt: Avoid underestimation of task utilization
+- net: phy: dp83867: Disable EEE support as not implemented
+- s390/pci: Restore IRQ unconditionally for the zPCI device
+- regmap: slimbus: fix bus_context pointer in regmap init calls
+- block: make REQ_OP_ZONE_OPEN a write operation
+- block: fix op_is_zone_mgmt() to handle REQ_OP_ZONE_RESET_ALL
+- drm/amd/pm/powerplay/smumgr: Fix PCIeBootLinkLevel value on Iceland
+- drm/amd/pm/powerplay/smumgr: Fix PCIeBootLinkLevel value on Fiji
+- drm/amd/pm: fix smu table id bound check issue in smu_cmn_update_table()
+- sfc: fix potential memory leak in efx_mae_process_mport()
+- drm/etnaviv: fix flush sequence logic
+- Bluetooth: hci_core: Fix tracking of periodic advertisement
+- Bluetooth: ISO: Fix another instance of dst_type handling
+- Bluetooth: btmtksdio: Add pmctrl handling for BT closed state during reset
+- libbpf: Fix powerpc's stack register definition in bpf_tracing.h
+- ASoC: fsl_sai: fix bit order for DSD format
+- ASoC: Intel: avs: Unprepare a stream when XRUN occurs
+- scsi: ufs: core: Initialize value of an attribute returned by uic cmd
+- ALSA: usb-audio: fix control pipe direction
+- drm/msm/a6xx: Fix GMU firmware parser
+- wifi: ath12k: free skb during idr cleanup callback
+- wifi: ath10k: Fix memory leak on unsupported WMI command
+- ASoC: qdsp6: q6asm: do not sleep while atomic
+- mptcp: restore window probe
+- mptcp: drop bogus optimization in __mptcp_check_push()
+- fbdev: valkyriefb: Fix reference count leak in valkyriefb_init
+- fbdev: pvr2fb: Fix leftover reference to ONCHIP_NR_DMA_CHANNELS
+- Bluetooth: rfcomm: fix modem control handling
+- ACPI: button: Call input_free_device() on failing input device registration
+- fbdev: atyfb: Check if pll_ops->init_pll failed
+- net: usb: asix_devices: Check return value of usbnet_get_endpoints
+- bpf, arm64: Force 8-byte alignment for JIT buffer to prevent atomic tearing
+- arm64/xcall: add research papers reference in file headers
+
 * Wed Mar 25 2026 Li Nan <linan122@huawei.com> - 6.6.0-144.0.0.139
 - !21367 ub: udma: bugfix related to jfr id.
 - !21356 ub: ubase: Improving the reliability of CtrlQ and fasten reboot

@@ -18,7 +18,7 @@ sign_module_list()
 moddir=$1
 find $moddir -name *.ko > module_openeuler_unsign.list
 row_num=`wc -l module_openeuler_unsign.list | awk '{print $1}'`
-for((i=1;i<$row_num;i+=10)); do
+for((i=1;i<=$row_num;i+=10)); do
     IFS=""
     sign_module_list $(sed -n "$i,$((i+9))p" module_openeuler_unsign.list)
 done
